@@ -1,0 +1,68 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'zulu'
+        java-version: '17'
+    
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.24.0'
+        channel: 'stable'
+    
+    - name: Get dependencies
+      run: flutter pub get
+    
+    - name: Analyze code
+      run: flutter analyze
+      continue-on-error: true
+    
+    - name: Build APK
+      run: flutter build apk --release
+    
+    - name: Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: bizality-release
+        path: build/app/outputs/flutter-apk/app-release.apk
+    
+    - name: Create Release
+      if: github.event_name == 'push'
+      uses: ncipollo/release-action@v1
+      with:
+        artifacts: "build/app/outputs/flutter-apk/app-release.apk"
+        tag: v1.0.${{ github.run_number }}
+        name: Bizality v1.0.${{ github.run_number }}
+        body: |
+          ## Bizality - Business Management System
+          
+          **Auto-built APK**
+          
+          ### Features:
+          - ✅ Login System
+          - ✅ POS (Point of Sale)
+          - ✅ Inventory Management
+          - ✅ Deliveries Tracking
+          - ✅ Reports & Analytics
+          
+          **Install:** Download `app-release.apk` and install on Android device
+          
+          **Test Credentials:**
+          - Phone: 0712345678
+          - Password: password123
+        token: ${{ secrets.GITHUB_TOKEN }}
