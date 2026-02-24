@@ -142,7 +142,7 @@ class _ProductCard extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: _getStockColor().withValues(alpha: 0.1),
+                      color: _getStockColor().withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: _getStockColor()),
                     ),
