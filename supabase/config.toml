@@ -1,0 +1,7 @@
+# Sehemu ya config ya Supabase CLI kwa functions za project hii.
+[functions.send-receipt-sms]
+verify_jwt = true
+
+# Link ya risiti inafunguliwa na mteja (hana akaunti), kwa hiyo haihitaji JWT.
+[functions.receipt]
+verify_jwt = false
