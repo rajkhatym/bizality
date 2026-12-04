@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/order.dart';
 
-Color statusColor(OrderStatus s) => switch (s) {
+MaterialColor statusColor(OrderStatus s) => switch (s) {
       OrderStatus.newOrder => Colors.blue,
       OrderStatus.accepted => Colors.indigo,
       OrderStatus.onTheWay => Colors.orange,

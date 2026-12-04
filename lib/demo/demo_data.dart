@@ -1,0 +1,149 @@
+// Data ya mfano kwa hali ya demo: flutter run --dart-define=DEMO=true
+// Haitumii Supabase; inaonyesha jinsi app inavyoonekana.
+import 'package:flutter_riverpod/misc.dart';
+
+import '../data/providers.dart';
+import '../models/chat.dart';
+import '../models/order.dart';
+import '../models/profile.dart';
+
+const demoMode = bool.fromEnvironment('DEMO');
+
+final _now = DateTime.now();
+DateTime _ago(int minutes) => _now.subtract(Duration(minutes: minutes));
+
+const _people = [
+  Profile(id: 'u1', fullName: 'Rajab Salum', phone: '0712000001', role: Role.admin),
+  Profile(id: 'u2', fullName: 'Juma Mussa', phone: '0712000002', role: Role.delivery),
+  Profile(id: 'u3', fullName: 'Asha Bakari', phone: '0712000003', role: Role.shipping),
+  Profile(id: 'u4', fullName: 'Neema John', phone: '0712000004', role: Role.staff),
+  Profile(id: 'u5', fullName: 'Hamisi Ally', phone: '0712000005', role: Role.delivery),
+];
+
+Role get _demoRole => Role.parse(const String.fromEnvironment('DEMO_ROLE', defaultValue: 'admin'));
+
+Profile get demoMe => _people.firstWhere((p) => p.role == _demoRole);
+
+final _channels = [
+  const Channel(id: 1, name: 'general', description: 'Mazungumzo ya ofisi nzima'),
+  const Channel(id: 2, name: 'delivery', description: 'Delivery za mjini'),
+  const Channel(id: 3, name: 'mikoani', description: 'Mizigo ya mikoani'),
+];
+
+Message _m(int id, String user, String body, int ago, {int? order, String? img}) => Message(
+      id: id,
+      channelId: 1,
+      userId: user,
+      body: body,
+      orderId: order ?? Message.findOrderRef(body),
+      attachmentPath: img,
+      createdAt: _ago(ago),
+    );
+
+final _messages = [
+  _m(1, 'u1', 'Habari timu! Leo tuna orders 7, tujitahidi zote ziondoke kabla ya saa 10.', 1500),
+  _m(2, 'u4', 'Sawa boss 👍', 1495),
+  _m(3, 'u1', 'Mteja wa #104 amepiga simu, anataka mzigo ufike kabla ya saa 8 mchana.', 95),
+  _m(4, 'u2', 'Nimeichukua, niko njiani kuelekea Sinza.', 90),
+  _m(5, 'u2', 'Foleni kidogo Morocco lakini nitafika.', 89),
+  _m(6, 'u3', 'Mzigo wa Mwanza #106 umepakiwa kwenye basi la Shabiby, risiti nimeambatisha na mteja ameshapata SMS ✅', 40),
+  _m(7, 'u1', 'Kazi nzuri Asha! 🎉', 38),
+  _m(8, 'u5', 'Order mpya #107 ya Mbezi naichukua baada ya hii.', 5),
+];
+
+Order _o(int id, String name, String phone, String items, double amount, DeliveryType t, String place,
+        OrderStatus s, int ago,
+        {String? region, String? worker, String? transporter, String? tracking, SmsStatus? sms, String? smsError}) =>
+    Order(
+      id: id,
+      customerName: name,
+      customerPhone: phone,
+      items: items,
+      amount: amount,
+      deliveryType: t,
+      region: region,
+      address: place,
+      notes: '',
+      status: s,
+      assignedTo: worker,
+      createdBy: 'u1',
+      transporter: transporter,
+      trackingNo: tracking,
+      receiptPath: s == OrderStatus.shipped ? '$id/risiti.png' : null,
+      smsStatus: sms,
+      smsError: smsError,
+      createdAt: _ago(ago),
+      updatedAt: _ago(ago ~/ 2),
+    );
+
+final _orders = [
+  _o(108, 'Zawadi Mrema', '0754111222', 'Gauni 2, Kiatu 1 (size 38)', 85000, DeliveryType.mkoani, 'Stendi ya Nyegezi',
+      OrderStatus.newOrder, 3, region: 'Mwanza'),
+  _o(107, 'Baraka Kimaro', '0715333444', 'Simu Tecno Spark 20', 320000, DeliveryType.mjini, 'Mbezi Beach, karibu na Shoppers',
+      OrderStatus.newOrder, 8),
+  _o(105, 'Halima Said', '0688555666', 'Mafuta ya nywele x6', 48000, DeliveryType.mkoani, 'Ofisi za Dar Express',
+      OrderStatus.accepted, 70, region: 'Arusha', worker: 'u3'),
+  _o(104, 'Grace Mushi', '0767777888', 'Mkoba wa ngozi, Saa ya mkono', 135000, DeliveryType.mjini, 'Sinza Mori, nyumba ya bluu',
+      OrderStatus.onTheWay, 100, worker: 'u2'),
+  _o(106, 'Peter Lyimo', '0713999000', 'Viatu 3 (size 42, 43, 44)', 210000, DeliveryType.mkoani, 'Buzuruga stendi',
+      OrderStatus.shipped, 130, region: 'Mwanza', worker: 'u3', transporter: 'Shabiby', tracking: 'SHB-55821',
+      sms: SmsStatus.sent),
+  _o(103, 'Mwanaidi Omari', '0622123456', 'Pazia seti 2', 95000, DeliveryType.mkoani, 'Stendi kuu',
+      OrderStatus.shipped, 300, region: 'Dodoma', worker: 'u3', transporter: 'Kilimanjaro Express',
+      tracking: 'KE-1189', sms: SmsStatus.failed, smsError: 'Africa\'s Talking: InsufficientBalance'),
+  _o(102, 'Daudi Swai', '0784246810', 'Blender Philips', 140000, DeliveryType.mjini, 'Kariakoo, Mtaa wa Congo',
+      OrderStatus.delivered, 400, worker: 'u5'),
+];
+
+List<OrderEvent> _events(int orderId) {
+  final o = _orders.firstWhere((x) => x.id == orderId);
+  final base = o.createdAt;
+  final list = [OrderEvent(id: 1, userId: 'u1', kind: 'created', note: 'Order imepostiwa', createdAt: base)];
+  if (o.status != OrderStatus.newOrder) {
+    list.add(OrderEvent(id: 2, userId: o.assignedTo, kind: 'accepted', note: 'Order imechukuliwa',
+        createdAt: base.add(const Duration(minutes: 6))));
+  }
+  if (o.status == OrderStatus.onTheWay || o.status == OrderStatus.delivered) {
+    list.add(OrderEvent(id: 3, userId: o.assignedTo, kind: 'on_the_way', note: 'Mzigo uko njiani',
+        createdAt: base.add(const Duration(minutes: 15))));
+  }
+  if (o.status == OrderStatus.delivered) {
+    list.add(OrderEvent(id: 4, userId: o.assignedTo, kind: 'delivered', note: 'Amepokea mwenyewe',
+        createdAt: base.add(const Duration(minutes: 55))));
+  }
+  if (o.status == OrderStatus.shipped) {
+    list.add(OrderEvent(id: 5, userId: o.assignedTo, kind: 'shipped',
+        note: 'Mzigo umetumwa kupitia ${o.transporter} (namba ${o.trackingNo})',
+        createdAt: base.add(const Duration(minutes: 50))));
+    list.add(OrderEvent(id: 6, userId: o.assignedTo,
+        kind: o.smsStatus == SmsStatus.sent ? 'sms_sent' : 'sms_failed',
+        note: o.smsStatus == SmsStatus.sent
+            ? 'SMS ya risiti imetumwa kwa ${o.customerPhone}'
+            : 'SMS imeshindwa: ${o.smsError}',
+        createdAt: base.add(const Duration(minutes: 51))));
+  }
+  return list;
+}
+
+List<OrderComment> _comments(int orderId) => orderId == 106
+    ? [
+        OrderComment(id: 1, userId: 'u4', body: 'Mteja anauliza basi litafika saa ngapi?', createdAt: _ago(80)),
+        OrderComment(id: 2, userId: 'u3', body: 'Kesho asubuhi saa 2, nimemwambia.', createdAt: _ago(75)),
+      ]
+    : const [];
+
+/// Inabadilisha providers zote za Supabase na data ya mfano.
+List<Override> demoOverrides() => [
+      profilesProvider.overrideWith((ref) => Stream.value({for (final p in _people) p.id: p})),
+      myProfileProvider.overrideWithValue(demoMe),
+      channelsProvider.overrideWith((ref) => Stream.value(_channels)),
+      messagesProvider.overrideWith((ref, id) => Stream.value(id == 1 ? _messages : const [])),
+      ordersProvider.overrideWith((ref) => Stream.value(_orders.where((o) => switch (demoMe.role) {
+            Role.delivery => o.deliveryType == DeliveryType.mjini,
+            Role.shipping => o.deliveryType == DeliveryType.mkoani,
+            _ => true,
+          }).toList())),
+      orderEventsProvider.overrideWith((ref, id) => Stream.value(_events(id))),
+      orderCommentsProvider.overrideWith((ref, id) => Stream.value(_comments(id))),
+      signedUrlProvider.overrideWith((ref, f) async => 'demo/risiti.png'),
+    ];

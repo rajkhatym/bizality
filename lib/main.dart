@@ -5,16 +5,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config.dart';
 import 'core/theme.dart';
+import 'demo/demo_data.dart';
 import 'router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
+  if (demoMode) {
+    await Supabase.initialize(url: 'https://demo.supabase.co', publishableKey: 'demo');
+    runApp(ProviderScope(overrides: demoOverrides(), child: const OfisiApp()));
+    return;
+  }
   if (!AppConfig.isConfigured) {
     runApp(const _NotConfiguredApp());
     return;
   }
-  await Supabase.initialize(url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
+  await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey);
   runApp(const ProviderScope(child: OfisiApp()));
 }
 

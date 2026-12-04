@@ -7,6 +7,11 @@ final _dateTime = DateFormat('d MMM, HH:mm');
 
 String tsh(num amount) => 'TSh ${_money.format(amount)}';
 
+final _compact = NumberFormat.compact(locale: 'en');
+
+/// Kifupi kwa sehemu ndogo: TSh 1.03M
+String tshShort(num amount) => 'TSh ${_compact.format(amount)}';
+
 String timeOnly(DateTime d) => _time.format(d.toLocal());
 
 String dateTime(DateTime d) => _dateTime.format(d.toLocal());

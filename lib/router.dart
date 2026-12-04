@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/supa.dart';
+import 'demo/demo_data.dart';
 import 'features/auth/login_page.dart';
 import 'features/chat/channel_page.dart';
 import 'features/chat/channels_page.dart';
@@ -35,7 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/chat',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final loggedIn = supa.auth.currentSession != null;
+      final loggedIn = demoMode || supa.auth.currentSession != null;
       final atLogin = state.matchedLocation == '/login';
       if (!loggedIn) return atLogin ? null : '/login';
       if (atLogin) return '/chat';

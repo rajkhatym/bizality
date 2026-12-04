@@ -128,26 +128,28 @@ class _Summary extends StatelessWidget {
     final value = todays.fold<double>(0, (a, o) => a + o.amount);
     final smsFailed = all.where((o) => o.smsStatus == SmsStatus.failed).length;
 
-    Widget tile(String label, String value, IconData icon, [Color? color]) => Expanded(
+    Widget tile(String label, String value, IconData icon, [Color? color]) => SizedBox(
+          width: 150,
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(icon, size: 18, color: color),
                 const SizedBox(height: 4),
-                Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text(label, style: Theme.of(context).textTheme.bodySmall),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
               ]),
             ),
           ),
         );
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
       child: Row(children: [
         tile('Orders leo', '${todays.length}', Icons.receipt_long),
         tile('Zimekamilika leo', '${completedToday.length}', Icons.check_circle, Colors.green),
-        tile('Thamani leo', tsh(value), Icons.payments),
+        tile('Thamani leo', tshShort(value), Icons.payments),
         if (smsFailed > 0) tile('SMS zimeshindwa', '$smsFailed', Icons.sms_failed, Colors.red),
       ]),
     );
