@@ -205,12 +205,8 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                           hintMaxLines: 1,
                           isDense: true,
                           filled: true,
-                          fillColor: Tone.of(context).subtle,
+                          fillColor: Tone.of(context).card,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
-                          ),
                         ),
                       ),
                     ),
@@ -237,14 +233,23 @@ class _DayDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Minimalist: neno dogo katikati, bila kisanduku.
+    // Kama kichwa cha safu ya gazeti: mistari ya kukata na neno la mono.
     final theme = Theme.of(context);
+    final c = theme.colorScheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Center(
-        child: Text(label,
-            style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0.4, fontWeight: FontWeight.w500)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(width: 32, child: DashedRule(color: c)),
+          const SizedBox(width: 10),
+          Text(
+            label.toUpperCase(),
+            style: tabular.copyWith(fontSize: 11, color: c, letterSpacing: 1.4, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(width: 32, child: DashedRule(color: c)),
+        ],
       ),
     );
   }
@@ -274,12 +279,12 @@ class _MessageTile extends StatelessWidget {
     final theme = Theme.of(context);
     final name = author?.displayName ?? 'Mtumiaji';
     final tone = Tone.of(context);
-    final bubbleColor = mine ? tone.accentSoft : tone.subtle;
+    final bubbleColor = mine ? tone.accentSoft : tone.card;
     final maxWidth = (MediaQuery.sizeOf(context).width * 0.78).clamp(0.0, 520.0);
-    const r = Radius.circular(18);
+    const r = Radius.circular(10);
     final radius = BorderRadius.only(
-      topLeft: !mine && showHeader ? const Radius.circular(6) : r,
-      topRight: mine && showHeader ? const Radius.circular(6) : r,
+      topLeft: !mine && showHeader ? const Radius.circular(2) : r,
+      topRight: mine && showHeader ? const Radius.circular(2) : r,
       bottomLeft: r,
       bottomRight: r,
     );
@@ -312,9 +317,12 @@ class _MessageTile extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxWidth),
       margin: EdgeInsets.only(top: showHeader ? 6 : 2),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
-      decoration: smoothBox(
+      // Kipande cha karatasi: mpaka wa wino na kivuli kigumu kidogo.
+      decoration: BoxDecoration(
         color: bubbleColor,
-        radius: radius,
+        borderRadius: radius,
+        border: Border.all(color: tone.ink, width: 1.2),
+        boxShadow: hardShadow(context, 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

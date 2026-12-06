@@ -10,8 +10,7 @@ import '../../data/providers.dart';
 import '../orders/order_widgets.dart';
 
 /// Kwenye Mac/iPhone ufunguo ni ⌘, kwingine Ctrl.
-bool get isApple =>
-    defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
+bool get isApple => defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.iOS;
 
 /// Kibodi halisi ipo (web/desktop): hapo tunaonyesha vidokezo vya shortcuts.
 bool get hasHardwareKeyboard =>
@@ -20,7 +19,7 @@ bool get hasHardwareKeyboard =>
     defaultTargetPlatform == TargetPlatform.windows ||
     defaultTargetPlatform == TargetPlatform.linux;
 
-String shortcutLabel(String key) => isApple ? '⌘$key' : 'Ctrl+$key';
+String shortcutLabel(String key) => isApple ? 'Cmd+$key' : 'Ctrl+$key';
 
 /// Kidokezo kidogo cha shortcut (kama "⌘K").
 class KeyHint extends StatelessWidget {
@@ -30,11 +29,14 @@ class KeyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // Kama kitufe halisi cha kibodi: mpaka wa wino na kivuli kigumu kidogo.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: ShapeDecoration(
-        color: scheme.surfaceContainerHighest,
-        shape: smooth(6).copyWith(side: BorderSide(color: scheme.outlineVariant)),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: scheme.onSurface, width: 1.2),
+        boxShadow: hardShadow(context, 1.5),
       ),
       child: Text(label, style: tabular.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
     );
@@ -97,9 +99,13 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
     ];
     final orders = [
       for (final o in ref.read(visibleOrdersProvider).value ?? const [])
-        _Item(Icons.receipt_long_outlined, '#${o.id}  ${o.customerName}', '${o.destination} · ${tsh(o.amount)}',
-            '/orders/${o.id}',
-            trailing: StatusChip(o.status)),
+        _Item(
+          Icons.receipt_long_outlined,
+          '#${o.id}  ${o.customerName}',
+          '${o.destination} · ${tsh(o.amount)}',
+          '/orders/${o.id}',
+          trailing: StatusChip(o.status),
+        ),
     ];
     bool match(_Item i) => q.isEmpty || '${i.title} ${i.subtitle}'.toLowerCase().contains(q);
     return [
@@ -144,72 +150,82 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
       alignment: const Alignment(0, -0.6),
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 12, left: 12, right: 12),
-        child: Material(
-          shape: smooth(18).copyWith(side: BorderSide(color: theme.colorScheme.outlineVariant)),
-          clipBehavior: Clip.antiAlias,
-          color: theme.colorScheme.surface,
-          elevation: 6,
-          shadowColor: Colors.black38,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height * 0.6),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Focus(
-                onKeyEvent: (n, e) => _onKey(n, e, items),
-                child: TextField(
-                  controller: _q,
-                  autofocus: true,
-                  onChanged: (_) => setState(() => _sel = 0),
-                  decoration: const InputDecoration(
-                    hintText: 'Tafuta order, mteja, channel au ukurasa',
-                    prefixIcon: Icon(Icons.search),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 18),
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              Flexible(
-                child: items.isEmpty
-                    ? const Padding(padding: EdgeInsets.all(24), child: Text('Hakuna kinacholingana'))
-                    : ListView.builder(
-                        controller: _scroll,
-                        shrinkWrap: true,
-                        itemExtent: 56,
-                        itemCount: items.length,
-                        itemBuilder: (_, i) {
-                          final it = items[i];
-                          return ListTile(
-                            selected: i == _sel,
-                            selectedTileColor: theme.colorScheme.surfaceContainerLow,
-                            leading: Icon(it.icon),
-                            title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tabular),
-                            subtitle: Text(it.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            trailing: it.trailing ?? (it.hint != null && hasHardwareKeyboard ? KeyHint(it.hint!) : null),
-                            onTap: () => _open(it),
-                          );
-                        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), boxShadow: hardShadow(context, 5)),
+          child: Material(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: theme.colorScheme.onSurface, width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            color: theme.colorScheme.surfaceContainerLow,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height * 0.6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Focus(
+                    onKeyEvent: (n, e) => _onKey(n, e, items),
+                    child: TextField(
+                      controller: _q,
+                      autofocus: true,
+                      onChanged: (_) => setState(() => _sel = 0),
+                      decoration: const InputDecoration(
+                        hintText: 'Tafuta order, mteja, channel au ukurasa',
+                        prefixIcon: Icon(Icons.search),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(vertical: 18),
                       ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Flexible(
+                    child: items.isEmpty
+                        ? const Padding(padding: EdgeInsets.all(24), child: Text('Hakuna kinacholingana'))
+                        : ListView.builder(
+                            controller: _scroll,
+                            shrinkWrap: true,
+                            itemExtent: 56,
+                            itemCount: items.length,
+                            itemBuilder: (_, i) {
+                              final it = items[i];
+                              return ListTile(
+                                selected: i == _sel,
+                                selectedTileColor: theme.colorScheme.primaryContainer,
+                                leading: Icon(it.icon),
+                                title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tabular),
+                                subtitle: Text(it.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                trailing:
+                                    it.trailing ?? (it.hint != null && hasHardwareKeyboard ? KeyHint(it.hint!) : null),
+                                onTap: () => _open(it),
+                              );
+                            },
+                          ),
+                  ),
+                  if (hasHardwareKeyboard) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Row(
+                        children: [
+                          const KeyHint('↑↓'),
+                          const SizedBox(width: 6),
+                          Text('chagua', style: theme.textTheme.bodySmall),
+                          const SizedBox(width: 14),
+                          const KeyHint('Enter'),
+                          const SizedBox(width: 6),
+                          Text('fungua', style: theme.textTheme.bodySmall),
+                          const SizedBox(width: 14),
+                          const KeyHint('Esc'),
+                          const SizedBox(width: 6),
+                          Text('funga', style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              if (hasHardwareKeyboard) ...[
-                const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Row(children: [
-                    const KeyHint('↑↓'),
-                    const SizedBox(width: 6),
-                    Text('chagua', style: theme.textTheme.bodySmall),
-                    const SizedBox(width: 14),
-                    const KeyHint('Enter'),
-                    const SizedBox(width: 6),
-                    Text('fungua', style: theme.textTheme.bodySmall),
-                    const SizedBox(width: 14),
-                    const KeyHint('Esc'),
-                    const SizedBox(width: 6),
-                    Text('funga', style: theme.textTheme.bodySmall),
-                  ]),
-                ),
-              ],
-            ]),
+            ),
           ),
         ),
       ),

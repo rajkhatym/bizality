@@ -47,40 +47,47 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
-          StatefulShellBranch(preload: true, routes: [
-            GoRoute(
-              path: '/chat',
-              builder: (_, _) => const ChannelsPage(),
-              routes: [
-                GoRoute(
-                  path: ':id',
-                  builder: (_, s) => ChannelPage(channelId: int.parse(s.pathParameters['id']!)),
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(preload: true, routes: [
-            GoRoute(
-              path: '/orders',
-              builder: (_, _) => const OrdersPage(),
-              routes: [
-                GoRoute(path: 'new', builder: (_, _) => const OrderFormPage()),
-                GoRoute(
-                  path: ':id',
-                  builder: (_, s) => OrderDetailPage(orderId: int.parse(s.pathParameters['id']!)),
-                  routes: [
-                    GoRoute(
-                      path: 'edit',
-                      builder: (_, s) => OrderFormPage(orderId: int.parse(s.pathParameters['id']!)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(preload: true, routes: [
-            GoRoute(path: '/team', builder: (_, _) => const TeamPage()),
-          ]),
+          StatefulShellBranch(
+            preload: true,
+            routes: [
+              GoRoute(
+                path: '/chat',
+                builder: (_, _) => const ChannelsPage(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => ChannelPage(channelId: int.parse(s.pathParameters['id']!)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            preload: true,
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (_, _) => const OrdersPage(),
+                routes: [
+                  GoRoute(path: 'new', builder: (_, _) => const OrderFormPage()),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => OrderDetailPage(orderId: int.parse(s.pathParameters['id']!)),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (_, s) => OrderFormPage(orderId: int.parse(s.pathParameters['id']!)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            preload: true,
+            routes: [GoRoute(path: '/team', builder: (_, _) => const TeamPage())],
+          ),
         ],
       ),
     ],

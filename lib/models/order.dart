@@ -91,59 +91,60 @@ class Order {
 
   /// Nakala yenye hali mpya (kwa optimistic updates).
   Order withStatus(OrderStatus s, {String? assignedTo}) => Order(
-        id: id,
-        customerName: customerName,
-        customerPhone: customerPhone,
-        items: items,
-        amount: amount,
-        deliveryType: deliveryType,
-        region: region,
-        address: address,
-        notes: notes,
-        status: s,
-        assignedTo: assignedTo ?? this.assignedTo,
-        createdBy: createdBy,
-        transporter: transporter,
-        trackingNo: trackingNo,
-        receiptPath: receiptPath,
-        smsStatus: smsStatus,
-        smsError: smsError,
-        createdAt: createdAt,
-        updatedAt: updatedAt,
-        receiptThumb: receiptThumb,
-      );
+    id: id,
+    customerName: customerName,
+    customerPhone: customerPhone,
+    items: items,
+    amount: amount,
+    deliveryType: deliveryType,
+    region: region,
+    address: address,
+    notes: notes,
+    status: s,
+    assignedTo: assignedTo ?? this.assignedTo,
+    createdBy: createdBy,
+    transporter: transporter,
+    trackingNo: trackingNo,
+    receiptPath: receiptPath,
+    smsStatus: smsStatus,
+    smsError: smsError,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    receiptThumb: receiptThumb,
+  );
 
   String get destination => deliveryType == DeliveryType.mkoani
       ? [region, address].where((s) => s != null && s.isNotEmpty).join(', ')
       : address;
 
   factory Order.fromMap(Map<String, dynamic> m) => Order(
-        id: m['id'] as int,
-        customerName: m['customer_name'] as String,
-        customerPhone: m['customer_phone'] as String,
-        items: m['items'] as String,
-        amount: (m['amount'] as num?)?.toDouble() ?? 0,
-        deliveryType: DeliveryType.parse(m['delivery_type'] as String),
-        region: m['region'] as String?,
-        address: (m['address'] as String?) ?? '',
-        notes: (m['notes'] as String?) ?? '',
-        status: OrderStatus.parse(m['status'] as String),
-        assignedTo: m['assigned_to'] as String?,
-        createdBy: m['created_by'] as String,
-        transporter: m['transporter'] as String?,
-        trackingNo: m['tracking_no'] as String?,
-        receiptPath: m['receipt_path'] as String?,
-        smsStatus: SmsStatus.parse(m['sms_status'] as String?),
-        smsError: m['sms_error'] as String?,
-        createdAt: DateTime.parse(m['created_at'] as String),
-        updatedAt: DateTime.parse(m['updated_at'] as String),
-        receiptThumb: m['receipt_thumb'] as String?,
-      );
+    id: m['id'] as int,
+    customerName: m['customer_name'] as String,
+    customerPhone: m['customer_phone'] as String,
+    items: m['items'] as String,
+    amount: (m['amount'] as num?)?.toDouble() ?? 0,
+    deliveryType: DeliveryType.parse(m['delivery_type'] as String),
+    region: m['region'] as String?,
+    address: (m['address'] as String?) ?? '',
+    notes: (m['notes'] as String?) ?? '',
+    status: OrderStatus.parse(m['status'] as String),
+    assignedTo: m['assigned_to'] as String?,
+    createdBy: m['created_by'] as String,
+    transporter: m['transporter'] as String?,
+    trackingNo: m['tracking_no'] as String?,
+    receiptPath: m['receipt_path'] as String?,
+    smsStatus: SmsStatus.parse(m['sms_status'] as String?),
+    smsError: m['sms_error'] as String?,
+    createdAt: DateTime.parse(m['created_at'] as String),
+    updatedAt: DateTime.parse(m['updated_at'] as String),
+    receiptThumb: m['receipt_thumb'] as String?,
+  );
 
   /// Sheria hizi zinalingana na functions za database (accept_order, mark_shipped ...).
   List<OrderAction> actionsFor(Role role) {
     final isAdmin = role == Role.admin;
-    final canWork = isAdmin ||
+    final canWork =
+        isAdmin ||
         (role == Role.delivery && deliveryType == DeliveryType.mjini) ||
         (role == Role.shipping && deliveryType == DeliveryType.mkoani);
     final actions = <OrderAction>[];
@@ -183,12 +184,12 @@ class OrderEvent {
   final DateTime createdAt;
 
   factory OrderEvent.fromMap(Map<String, dynamic> m) => OrderEvent(
-        id: m['id'] as int,
-        userId: m['user_id'] as String?,
-        kind: m['kind'] as String,
-        note: (m['note'] as String?) ?? '',
-        createdAt: DateTime.parse(m['created_at'] as String),
-      );
+    id: m['id'] as int,
+    userId: m['user_id'] as String?,
+    kind: m['kind'] as String,
+    note: (m['note'] as String?) ?? '',
+    createdAt: DateTime.parse(m['created_at'] as String),
+  );
 }
 
 class OrderComment {
@@ -209,10 +210,10 @@ class OrderComment {
   final bool pending;
 
   factory OrderComment.fromMap(Map<String, dynamic> m) => OrderComment(
-        id: m['id'] as int,
-        userId: m['user_id'] as String,
-        body: m['body'] as String,
-        createdAt: DateTime.parse(m['created_at'] as String),
-        clientId: m['client_id'] as String?,
-      );
+    id: m['id'] as int,
+    userId: m['user_id'] as String,
+    body: m['body'] as String,
+    createdAt: DateTime.parse(m['created_at'] as String),
+    clientId: m['client_id'] as String?,
+  );
 }

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/format.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
@@ -61,7 +62,7 @@ class OrderDetailPage extends ConsumerWidget {
                     for (var i = 0; i < main.length; i++) ...[
                       if (i > 0) const SizedBox(width: 10),
                       Expanded(
-                        flex: i == 0 ? 3 : 2,
+                        flex: 1,
                         child: _ActionButton(order: o, action: main[i], primary: i == 0),
                       ),
                     ],
@@ -130,7 +131,7 @@ class _Info extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText(value, style: t.bodyLarge?.merge(tabular)),
+                SelectableText(value, style: t.bodyLarge?.merge(tabularSans)),
                 if (hint != null) Text(hint, style: t.bodySmall?.copyWith(color: muted)),
               ],
             ),
@@ -143,7 +144,9 @@ class _Info extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
+        PrintBox(
+          margin: const EdgeInsets.fromLTRB(12, 8, 15, 10),
+          padding: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
             child: Column(
@@ -162,15 +165,15 @@ class _Info extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${o.deliveryType.label} · imepostiwa na ${profiles[o.createdBy]?.displayName ?? '-'}, ${dateTime(o.createdAt)}',
-                  style: t.bodySmall?.merge(tabular).copyWith(color: muted),
+                  style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
                 ),
                 const SizedBox(height: 14),
                 Text(
                   tsh(o.amount),
-                  style: t.headlineMedium?.merge(tabular).copyWith(fontWeight: FontWeight.w300, letterSpacing: -0.5),
+                  style: t.headlineMedium?.merge(tabular).copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
                 ),
                 const SizedBox(height: 10),
-                const Divider(height: 1),
+                const DashedRule(),
                 const SizedBox(height: 6),
                 fact(Icons.inventory_2, o.items),
                 fact(Icons.phone, o.customerPhone),
@@ -185,7 +188,9 @@ class _Info extends StatelessWidget {
           ),
         ),
         if (o.status == OrderStatus.shipped)
-          Card(
+          PrintBox(
+            margin: const EdgeInsets.fromLTRB(12, 8, 15, 10),
+            padding: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -193,7 +198,7 @@ class _Info extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text('Risiti ya mzigo', style: t.titleMedium)),
+                      Expanded(child: Text('Risiti ya mzigo', style: t.titleLarge?.copyWith(fontSize: 19))),
                       if (o.smsStatus != null) SmsChip(o.smsStatus!),
                     ],
                   ),
@@ -330,15 +335,13 @@ class _ActionButtonState extends State<_ActionButton> {
 
     // Hakuna spinner: kitendo kinaonekana mara moja (optimistic). _busy
     // inazuia tu kubonyeza mara mbili wakati dialog/sheet iko wazi.
-    final child = Icon(icon);
-    final style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(52)),
-      shape: WidgetStatePropertyAll(smooth(14)),
+    return PrintButton(
+      icon: icon,
+      label: _busy && widget.action == OrderAction.sendSms ? 'Inatuma…' : label,
+      filled: widget.primary,
+      expand: true,
+      onPressed: _busy ? null : onPressed,
     );
-    final text = Text(_busy && widget.action == OrderAction.sendSms ? 'Inatuma…' : label);
-    return widget.primary
-        ? FilledButton.icon(style: style, onPressed: _busy ? null : onPressed, icon: child, label: text)
-        : FilledButton.tonalIcon(style: style, onPressed: _busy ? null : onPressed, icon: child, label: text);
   }
 }
 
@@ -446,21 +449,17 @@ class _ShipSheetState extends State<ShipSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
+            PrintButton(
+              filled: false,
+              expand: true,
+              icon: _receipt == null ? Icons.photo_camera : Icons.check_circle,
+              label: _receipt == null ? 'Piga picha ya risiti' : 'Risiti imeambatishwa: ${_receipt!.name}',
               onPressed: _busy
                   ? null
                   : () async {
                       final img = await pickImage(context);
                       if (img != null) setState(() => _receipt = img);
                     },
-              icon: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  _receipt == null ? Icons.photo_camera : Icons.check_circle,
-                  key: ValueKey(_receipt == null),
-                ),
-              ),
-              label: Text(_receipt == null ? 'Piga picha ya risiti' : 'Risiti imeambatishwa: ${_receipt!.name}'),
             ),
             const SizedBox(height: 8),
             Text(
@@ -468,12 +467,11 @@ class _ShipSheetState extends State<ShipSheet> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(
+            PrintButton(
+              expand: true,
+              icon: Icons.send,
+              label: _busy ? 'Inatuma…' : 'Tuma na mjulishe mteja',
               onPressed: _busy ? null : _submit,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.send),
-              label: const Padding(padding: EdgeInsets.all(12), child: Text('Tuma na mjulishe mteja')),
             ),
           ],
         ),
@@ -571,7 +569,10 @@ class _ActivityState extends ConsumerState<_Activity> {
     return Column(
       children: [
         const ListTile(
-          title: Text('Historia na mjadala', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(
+            'Historia na mjadala',
+            style: TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w600),
+          ),
         ),
         Expanded(
           child: items.isEmpty

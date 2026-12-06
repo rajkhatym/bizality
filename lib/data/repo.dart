@@ -18,12 +18,11 @@ class Repo {
     required String password,
     required String fullName,
     required String phone,
-  }) =>
-      supa.auth.signUp(
-        email: email.trim(),
-        password: password,
-        data: {'full_name': fullName.trim(), 'phone': phone.trim()},
-      );
+  }) => supa.auth.signUp(
+    email: email.trim(),
+    password: password,
+    data: {'full_name': fullName.trim(), 'phone': phone.trim()},
+  );
 
   static Future<void> signOut() async {
     await LocalCache.clear(); // data ya mtumiaji huyu isibaki kwenye kifaa
@@ -31,9 +30,8 @@ class Repo {
   }
 
   // ---------------- Chat ----------------
-  static Future<void> createChannel(String name, String description) => supa
-      .from('channels')
-      .insert({'name': name.trim().toLowerCase(), 'description': description.trim()});
+  static Future<void> createChannel(String name, String description) =>
+      supa.from('channels').insert({'name': name.trim().toLowerCase(), 'description': description.trim()});
 
   /// [clientId] ni ileile kwa kila jaribio la ujumbe mmoja: seva ikipokea mara
   /// mbili (double tap, retry), nakala ya pili inapuuzwa.
@@ -47,15 +45,21 @@ class Repo {
       thumb = tinyThumb(bytes);
       await _upload('attachments', path, bytes, image.mimeType);
     }
-    await supa.from('messages').upsert({
-      'client_id': clientId,
-      'channel_id': channelId,
-      'user_id': supa.auth.currentUser!.id,
-      'body': body.trim(),
-      'attachment_path': path,
-      'attachment_thumb': thumb,
-      'order_id': Message.findOrderRef(body),
-    }, onConflict: 'client_id', ignoreDuplicates: true);
+    await supa
+        .from('messages')
+        .upsert(
+          {
+            'client_id': clientId,
+            'channel_id': channelId,
+            'user_id': supa.auth.currentUser!.id,
+            'body': body.trim(),
+            'attachment_path': path,
+            'attachment_thumb': thumb,
+            'order_id': Message.findOrderRef(body),
+          },
+          onConflict: 'client_id',
+          ignoreDuplicates: true,
+        );
   }
 
   static Future<void> deleteMessage(int id) => supa.from('messages').delete().eq('id', id);
@@ -64,17 +68,18 @@ class Repo {
   /// Idempotent: form moja ina [clientId] moja, kwa hiyo kubonyeza "Hifadhi"
   /// mara mbili kunaunda order moja tu.
   static Future<int> createOrder(Map<String, dynamic> data, {required String clientId}) async {
-    await supa.from('orders').upsert(
-      {...data, 'client_id': clientId, 'created_by': supa.auth.currentUser!.id},
-      onConflict: 'client_id',
-      ignoreDuplicates: true,
-    );
+    await supa
+        .from('orders')
+        .upsert(
+          {...data, 'client_id': clientId, 'created_by': supa.auth.currentUser!.id},
+          onConflict: 'client_id',
+          ignoreDuplicates: true,
+        );
     final row = await supa.from('orders').select('id').eq('client_id', clientId).single();
     return row['id'] as int;
   }
 
-  static Future<void> updateOrder(int id, Map<String, dynamic> data) =>
-      supa.from('orders').update(data).eq('id', id);
+  static Future<void> updateOrder(int id, Map<String, dynamic> data) => supa.from('orders').update(data).eq('id', id);
 
   static Future<void> accept(int id) => supa.rpc('accept_order', params: {'p_order_id': id});
 
@@ -100,13 +105,16 @@ class Repo {
     // na mark_shipped inatambua ombi lilelile na kurudisha token iliyopo.
     final path = '$orderId/${clientId}_${_safeName(receipt.name)}';
     await _upload('receipts', path, bytes, receipt.mimeType);
-    await supa.rpc('mark_shipped', params: {
-      'p_order_id': orderId,
-      'p_transporter': transporter.trim(),
-      'p_tracking_no': trackingNo.trim(),
-      'p_receipt_path': path,
-      'p_receipt_thumb': tinyThumb(bytes),
-    });
+    await supa.rpc(
+      'mark_shipped',
+      params: {
+        'p_order_id': orderId,
+        'p_transporter': transporter.trim(),
+        'p_tracking_no': trackingNo.trim(),
+        'p_receipt_path': path,
+        'p_receipt_thumb': tinyThumb(bytes),
+      },
+    );
     return sendReceiptSms(orderId);
   }
 
@@ -120,13 +128,13 @@ class Repo {
     }
   }
 
-  static Future<void> addComment(int orderId, String body, {required String clientId}) =>
-      supa.from('order_comments').upsert({
-        'client_id': clientId,
-        'order_id': orderId,
-        'user_id': supa.auth.currentUser!.id,
-        'body': body.trim(),
-      }, onConflict: 'client_id', ignoreDuplicates: true);
+  static Future<void> addComment(int orderId, String body, {required String clientId}) => supa
+      .from('order_comments')
+      .upsert(
+        {'client_id': clientId, 'order_id': orderId, 'user_id': supa.auth.currentUser!.id, 'body': body.trim()},
+        onConflict: 'client_id',
+        ignoreDuplicates: true,
+      );
 
   // ---------------- Timu ----------------
   static Future<void> setRole(String userId, String role) =>
@@ -134,18 +142,17 @@ class Repo {
 
   static Future<void> updateMyProfile(String fullName, String phone) => supa
       .from('profiles')
-      .update({'full_name': fullName.trim(), 'phone': phone.trim()}).eq('id', supa.auth.currentUser!.id);
+      .update({'full_name': fullName.trim(), 'phone': phone.trim()})
+      .eq('id', supa.auth.currentUser!.id);
 
   // ---------------- Helpers ----------------
   /// Faili likiwa lipo tayari (jaribio la pili la kitendo kilekile, njia
   /// ileile), tunaliacha: hakuna nakala mbili.
   static Future<void> _upload(String bucket, String path, Uint8List bytes, String? mime) async {
     try {
-      await supa.storage.from(bucket).uploadBinary(
-            path,
-            bytes,
-            fileOptions: FileOptions(contentType: mime ?? _guessMime(path)),
-          );
+      await supa.storage
+          .from(bucket)
+          .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mime ?? _guessMime(path)));
     } on StorageException catch (e) {
       final dup = e.statusCode == '409' || e.message.toLowerCase().contains('exist');
       if (!dup) rethrow;

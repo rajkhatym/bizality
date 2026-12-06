@@ -23,9 +23,9 @@ class Profile {
   bool get isAdmin => role == Role.admin;
 
   factory Profile.fromMap(Map<String, dynamic> m) => Profile(
-        id: m['id'] as String,
-        fullName: (m['full_name'] as String?) ?? '',
-        phone: m['phone'] as String?,
-        role: Role.parse(m['role'] as String?),
-      );
+    id: m['id'] as String,
+    fullName: (m['full_name'] as String?) ?? '',
+    phone: m['phone'] as String?,
+    role: Role.parse(m['role'] as String?),
+  );
 }

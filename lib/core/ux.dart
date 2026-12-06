@@ -6,22 +6,23 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
+import 'theme.dart';
+
 // ---------------------------------------------------------------------------
 // Namba za upana sawa (tabular): bei, saa na hesabu hazitikisiki zikibadilika.
 // ---------------------------------------------------------------------------
-const tabular = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+// Fonti ya mono (kama risiti ya mashine): kila tarakimu ina upana sawa.
+const tabular = TextStyle(fontFamily: mono, fontFeatures: [FontFeature.tabularFigures()]);
+
+/// Namba za upana sawa ndani ya maandishi ya kawaida (sans), kwa sentensi ndefu.
+const tabularSans = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
 
 // ---------------------------------------------------------------------------
 // Kona laini za mfululizo (superellipse, kama iOS) badala ya robo-duara.
 // ---------------------------------------------------------------------------
-OutlinedBorder smooth(double radius) =>
-    RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
+OutlinedBorder smooth(double radius) => RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
 
-ShapeDecoration smoothBox({
-  required Color color,
-  required BorderRadiusGeometry radius,
-  List<BoxShadow>? shadows,
-}) =>
+ShapeDecoration smoothBox({required Color color, required BorderRadiusGeometry radius, List<BoxShadow>? shadows}) =>
     ShapeDecoration(
       color: color,
       shape: RoundedSuperellipseBorder(borderRadius: radius),
@@ -71,8 +72,8 @@ class Skeleton extends StatefulWidget {
 }
 
 class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -128,19 +129,24 @@ class SkeletonList extends StatelessWidget {
         itemCount: rows,
         itemBuilder: (_, i) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(children: [
-            square ? Bone(width: leading, height: leading, radius: 14) : Bone(height: leading, circle: true),
-            const SizedBox(width: 12),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (_, c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Bone(width: c.maxWidth * 0.35, height: 14),
-                  const SizedBox(height: 8),
-                  Bone(width: c.maxWidth * _widths[i % _widths.length], height: 11),
-                ]),
+          child: Row(
+            children: [
+              square ? Bone(width: leading, height: leading, radius: 14) : Bone(height: leading, circle: true),
+              const SizedBox(width: 12),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, c) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Bone(width: c.maxWidth * 0.35, height: 14),
+                      const SizedBox(height: 8),
+                      Bone(width: c.maxWidth * _widths[i % _widths.length], height: 11),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -161,23 +167,32 @@ class SkeletonCards extends StatelessWidget {
         itemCount: count,
         itemBuilder: (_, i) => Container(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: line)),
+          ),
           child: LayoutBuilder(
-            builder: (_, c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Bone(width: c.maxWidth * (i.isEven ? 0.45 : 0.38), height: 16),
-                const Spacer(),
-                const Bone(width: 56, height: 20, radius: 10),
-              ]),
-              const SizedBox(height: 8),
-              Bone(width: c.maxWidth * 0.6, height: 12),
-              const SizedBox(height: 14),
-              Row(children: [
-                Bone(width: c.maxWidth * 0.5, height: 12),
-                const Spacer(),
-                const Bone(width: 72, height: 14),
-              ]),
-            ]),
+            builder: (_, c) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Bone(width: c.maxWidth * (i.isEven ? 0.45 : 0.38), height: 16),
+                    const Spacer(),
+                    const Bone(width: 56, height: 20, radius: 10),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Bone(width: c.maxWidth * 0.6, height: 12),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Bone(width: c.maxWidth * 0.5, height: 12),
+                    const Spacer(),
+                    const Bone(width: 72, height: 14),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -194,7 +209,13 @@ class SkeletonBubbles extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final other = scheme.surfaceContainerLow;
     final mine = scheme.primaryContainer;
-    const sizes = [(false, 220.0, 48.0), (false, 160.0, 40.0), (true, 200.0, 40.0), (false, 260.0, 64.0), (true, 140.0, 40.0)];
+    const sizes = [
+      (false, 220.0, 48.0),
+      (false, 160.0, 40.0),
+      (true, 200.0, 40.0),
+      (false, 260.0, 64.0),
+      (true, 140.0, 40.0),
+    ];
     return Skeleton(
       child: ListView(
         reverse: true,
@@ -233,49 +254,51 @@ class BalancedText extends StatelessWidget {
     final effective = DefaultTextStyle.of(context).style.merge(style);
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
-    return LayoutBuilder(builder: (context, c) {
-      final max = c.maxWidth;
-      if (!max.isFinite) return Text(text, style: style, textAlign: textAlign, maxLines: maxLines);
-      int lines(double w) {
-        final tp = TextPainter(
-          text: TextSpan(text: text, style: effective),
-          textDirection: dir,
-          textScaler: scaler,
-        )..layout(maxWidth: w);
-        final n = tp.computeLineMetrics().length;
-        tp.dispose();
-        return n;
-      }
-
-      final target = lines(max);
-      var width = max;
-      if (target > 1) {
-        // Upana mdogo kabisa unaoweka idadi ileile ya mistari.
-        var lo = max / target, hi = max;
-        for (var i = 0; i < 12; i++) {
-          final mid = (lo + hi) / 2;
-          if (lines(mid) > target) {
-            lo = mid;
-          } else {
-            hi = mid;
-          }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final max = c.maxWidth;
+        if (!max.isFinite) return Text(text, style: style, textAlign: textAlign, maxLines: maxLines);
+        int lines(double w) {
+          final tp = TextPainter(
+            text: TextSpan(text: text, style: effective),
+            textDirection: dir,
+            textScaler: scaler,
+          )..layout(maxWidth: w);
+          final n = tp.computeLineMetrics().length;
+          tp.dispose();
+          return n;
         }
-        width = hi.ceilToDouble();
-      }
-      final align = switch (textAlign) {
-        TextAlign.center => Alignment.topCenter,
-        TextAlign.end || TextAlign.right => Alignment.topRight,
-        _ => Alignment.topLeft,
-      };
-      return Align(
-        alignment: align,
-        widthFactor: 1,
-        child: SizedBox(
-          width: width,
-          child: Text(text, style: style, textAlign: textAlign, maxLines: maxLines),
-        ),
-      );
-    });
+
+        final target = lines(max);
+        var width = max;
+        if (target > 1) {
+          // Upana mdogo kabisa unaoweka idadi ileile ya mistari.
+          var lo = max / target, hi = max;
+          for (var i = 0; i < 12; i++) {
+            final mid = (lo + hi) / 2;
+            if (lines(mid) > target) {
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          width = hi.ceilToDouble();
+        }
+        final align = switch (textAlign) {
+          TextAlign.center => Alignment.topCenter,
+          TextAlign.end || TextAlign.right => Alignment.topRight,
+          _ => Alignment.topLeft,
+        };
+        return Align(
+          alignment: align,
+          widthFactor: 1,
+          child: SizedBox(
+            width: width,
+            child: Text(text, style: style, textAlign: textAlign, maxLines: maxLines),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -293,19 +316,202 @@ Future<void> undoable(
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   var undone = false;
-  final controller = messenger.showSnackBar(SnackBar(
-    content: Text(message),
-    duration: wait,
-    behavior: SnackBarBehavior.floating,
-    persist: false,
-    action: SnackBarAction(
-      label: 'Tendua',
-      onPressed: () {
-        undone = true;
-        onUndo?.call();
-      },
+  final controller = messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: wait,
+      behavior: SnackBarBehavior.floating,
+      persist: false,
+      action: SnackBarAction(
+        label: 'Tendua',
+        onPressed: () {
+          undone = true;
+          onUndo?.call();
+        },
+      ),
     ),
-  ));
+  );
   await controller.closed;
   if (!undone) await commit();
+}
+
+// ---------------------------------------------------------------------------
+// Tactile print: karatasi, wino, vivuli vigumu na vitufe vinavyobonyea.
+// ---------------------------------------------------------------------------
+
+/// Kivuli kigumu cha "karatasi juu ya karatasi" (hakuna blur).
+List<BoxShadow> hardShadow(BuildContext context, [double d = 3]) => [
+  BoxShadow(color: Tone.of(context).shadow, offset: Offset(d, d)),
+];
+
+/// Kadi ya karatasi: mpaka wa wino na kivuli kigumu.
+class PrintBox extends StatelessWidget {
+  const PrintBox({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.margin = EdgeInsets.zero,
+    this.color,
+    this.radius = 8,
+    this.lift = 3,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
+  final Color? color;
+  final double radius;
+  final double lift;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tone.of(context);
+    return Container(
+      margin: margin,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? t.card,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: t.ink, width: 1.5),
+        boxShadow: lift == 0 ? null : hardShadow(context, lift),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Kitufe cha karatasi: kinakaa juu ya kivuli chake, na ukibonyeza kinashuka
+/// ndani ya kivuli (kama kubonyeza kadi mezani). Kinafanya kazi kwa kibodi pia.
+class PrintButton extends StatefulWidget {
+  const PrintButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.filled = true,
+    this.expand = false,
+    this.height = 52,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool filled;
+  final bool expand;
+  final double height;
+
+  @override
+  State<PrintButton> createState() => _PrintButtonState();
+}
+
+class _PrintButtonState extends State<PrintButton> {
+  bool _down = false;
+  static const _lift = 3.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tone.of(context);
+    final enabled = widget.onPressed != null;
+    final bg = !enabled ? t.subtle : (widget.filled ? t.accent : t.card);
+    final fg = !enabled ? t.muted : (widget.filled ? t.onAccent : t.ink);
+    final pressed = _down && enabled;
+    final content = Row(
+      mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (widget.icon != null) ...[Icon(widget.icon, size: 20, color: fg), const SizedBox(width: 8)],
+        Flexible(
+          child: Text(
+            widget.label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.1),
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 70),
+        curve: Curves.easeOut,
+        height: widget.height,
+        transform: Matrix4.translationValues(pressed ? _lift : 0, pressed ? _lift : 0, 0),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: enabled ? t.ink : t.muted, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: enabled ? t.shadow : Colors.transparent,
+              offset: Offset(pressed ? 0 : _lift, pressed ? 0 : _lift),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: widget.onPressed,
+            onHighlightChanged: (v) => setState(() => _down = v),
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: content),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Mstari wa kukata (perforation), kama kati ya risiti mbili.
+class DashedRule extends StatelessWidget {
+  const DashedRule({super.key, this.indent = 0, this.color});
+  final double indent;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: indent),
+    child: CustomPaint(size: const Size(double.infinity, 1), painter: _Dashes(color ?? Tone.of(context).rule)),
+  );
+}
+
+class _Dashes extends CustomPainter {
+  _Dashes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.2;
+    for (double x = 0; x < size.width; x += 7) {
+      canvas.drawLine(Offset(x, 0.5), Offset((x + 3.5).clamp(0, size.width), 0.5), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashes old) => old.color != color;
+}
+
+/// Chembe za karatasi juu ya app nzima (haizuii kugusa).
+class PaperGrain extends StatelessWidget {
+  const PaperGrain({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tone.of(context);
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: const AssetImage('assets/textures/paper-grain.png'),
+            repeat: ImageRepeat.repeat,
+            scale: 2,
+            opacity: t.grain,
+            filterQuality: FilterQuality.none,
+          ),
+        ),
+      ),
+    );
+  }
 }

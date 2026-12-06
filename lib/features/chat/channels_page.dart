@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
@@ -20,19 +21,18 @@ class ChannelsPage extends ConsumerWidget {
     final last = ref.watch(lastMessagesProvider).value ?? const {};
     final profiles = ref.watch(profilesProvider).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat'), actions: [
-        IconButton(
-          tooltip: 'Tafuta (${shortcutLabel('K')})',
-          icon: const Icon(Icons.search),
-          onPressed: () => openCommandMenu(context),
-        ),
-      ]),
+      appBar: AppBar(
+        title: const Text('Chat'),
+        actions: [
+          IconButton(
+            tooltip: 'Tafuta (${shortcutLabel('K')})',
+            icon: const Icon(Icons.search),
+            onPressed: () => openCommandMenu(context),
+          ),
+        ],
+      ),
       floatingActionButton: me?.isAdmin == true
-          ? FloatingActionButton.extended(
-              onPressed: () => _createChannel(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Channel mpya'),
-            )
+          ? PrintButton(icon: Icons.add, label: 'Channel mpya', onPressed: () => _createChannel(context))
           : null,
       body: channels.when(
         loading: () => const SkeletonList(rows: 4, leading: 48, square: true),
@@ -42,7 +42,7 @@ class ChannelsPage extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
+                separatorBuilder: (_, _) => const DashedRule(indent: 16),
                 itemBuilder: (_, i) {
                   final c = list[i];
                   final m = last[c.id];
@@ -57,36 +57,66 @@ class ChannelsPage extends ConsumerWidget {
                     onTap: () => context.go('/chat/${c.id}'),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      child: Row(children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: smoothBox(color: scheme.surfaceContainerLow, radius: BorderRadius.circular(14)),
-                          child: Icon(Icons.tag, size: 20, color: scheme.onSurfaceVariant),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Row(children: [
-                              Expanded(
-                                child: Text(c.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                              ),
-                              if (m != null)
-                                Text(
-                                  dayLabel(m.createdAt) == 'Leo' ? timeOnly(m.createdAt) : dayLabel(m.createdAt),
-                                  style: Theme.of(context).textTheme.bodySmall?.merge(tabular),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: scheme.onSurface, width: 1.5),
+                              boxShadow: hardShadow(context, 2),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '#',
+                                style: TextStyle(
+                                  fontFamily: serif,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.primary,
                                 ),
-                            ]),
-                            const SizedBox(height: 3),
-                            Text(preview,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: scheme.onSurfaceVariant)),
-                          ]),
-                        ),
-                      ]),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        c.name,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: serif,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    if (m != null)
+                                      Text(
+                                        dayLabel(m.createdAt) == 'Leo' ? timeOnly(m.createdAt) : dayLabel(m.createdAt),
+                                        style: Theme.of(context).textTheme.bodySmall?.merge(tabular),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  preview,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: scheme.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -102,14 +132,20 @@ class ChannelsPage extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Channel mpya'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: name,
-            decoration: const InputDecoration(labelText: 'Jina (mfano: mauzo)', prefixText: '# '),
-          ),
-          const SizedBox(height: 12),
-          TextField(controller: desc, decoration: const InputDecoration(labelText: 'Maelezo')),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: name,
+              decoration: const InputDecoration(labelText: 'Jina (mfano: mauzo)', prefixText: '# '),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: desc,
+              decoration: const InputDecoration(labelText: 'Maelezo'),
+            ),
+          ],
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Ghairi')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Unda')),

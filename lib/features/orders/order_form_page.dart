@@ -201,13 +201,11 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
                     decoration: const InputDecoration(labelText: 'Maelezo ya ziada (si lazima)'),
                   ),
                   const SizedBox(height: 24),
-                  FilledButton.icon(
+                  PrintButton(
+                    expand: true,
+                    icon: Icons.send,
+                    label: widget.orderId == null ? 'Post order' : 'Hifadhi',
                     onPressed: _busy ? null : _save,
-                    icon: const Icon(Icons.send),
-                    label: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(widget.orderId == null ? 'Post order' : 'Hifadhi'),
-                    ),
                   ),
                   if (hasHardwareKeyboard)
                     Padding(

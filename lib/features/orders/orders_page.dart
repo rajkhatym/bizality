@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../models/order.dart';
@@ -62,18 +63,14 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(child: Text(label('Mpya', fresh.length), style: tabular)),
-              Tab(child: Text(label('Zinaendelea', active.length), style: tabular)),
+              Tab(child: Text(label('Mpya', fresh.length), style: tabularSans)),
+              Tab(child: Text(label('Zinaendelea', active.length), style: tabularSans)),
               const Tab(text: 'Zimekamilika'),
             ],
           ),
         ),
         floatingActionButton: role == Role.admin
-            ? FloatingActionButton.extended(
-                onPressed: () => context.go('/orders/new'),
-                icon: const Icon(Icons.add),
-                label: const Text('Order mpya'),
-              )
+            ? PrintButton(icon: Icons.add, label: 'Order mpya', onPressed: () => context.go('/orders/new'))
             : null,
         body: orders.when(
           loading: () => const SkeletonCards(),
@@ -166,14 +163,14 @@ class _Summary extends StatelessWidget {
         children: [
           Text(
             '${todays.length}',
-            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w300, height: 1, letterSpacing: -1),
+            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w500, height: 1, letterSpacing: -1.5),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('orders leo', style: t.titleSmall),
+                Text('orders leo', style: t.titleMedium?.copyWith(fontFamily: serif, fontSize: 18)),
                 const SizedBox(height: 2),
                 Text.rich(
                   TextSpan(
@@ -186,7 +183,7 @@ class _Summary extends StatelessWidget {
                         ),
                     ],
                   ),
-                  style: t.bodySmall?.merge(tabular).copyWith(color: muted),
+                  style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
                 ),
               ],
             ),
@@ -220,7 +217,7 @@ class _OrderList extends ConsumerWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 96),
       itemCount: orders.length,
-      separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
+      separatorBuilder: (_, _) => const DashedRule(indent: 16),
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
@@ -239,7 +236,12 @@ class _OrderList extends ConsumerWidget {
                       child: Text(
                         o.customerName,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontFamily: serif,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),

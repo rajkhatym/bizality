@@ -59,7 +59,9 @@ class AttachmentImage extends ConsumerWidget {
     }
 
     final placeholder = t == null
-        ? Skeleton(child: Bone(width: w, height: h, radius: 0))
+        ? Skeleton(
+            child: Bone(width: w, height: h, radius: 0),
+          )
         : ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8, tileMode: TileMode.decal),
             child: Image.memory(t.$1, width: w, height: h, fit: BoxFit.cover, gaplessPlayback: true),
@@ -67,39 +69,49 @@ class AttachmentImage extends ConsumerWidget {
 
     Widget content;
     if (path == null) {
-      content = Stack(fit: StackFit.expand, children: [
-        placeholder,
-        const Center(
-          child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)),
-        ),
-      ]);
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          placeholder,
+          const Center(
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+            ),
+          ),
+        ],
+      );
     } else {
       final url = ref.watch(signedUrlProvider((bucket: bucket, path: path!)));
-      content = Stack(fit: StackFit.expand, children: [
-        placeholder,
-        if (url.value case final u?)
-          GestureDetector(
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (c) => Dialog(child: InteractiveViewer(child: Image.network(u))),
-            ),
-            child: Image.network(
-              u,
-              fit: BoxFit.cover,
-              frameBuilder: (_, child, frame, sync) => sync
-                  ? child
-                  : AnimatedOpacity(
-                      opacity: frame == null ? 0 : 1,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                      child: child,
-                    ),
-              errorBuilder: (_, _, _) => const Center(child: Text('Picha haipatikani')),
-            ),
-          )
-        else if (url.hasError)
-          const Center(child: Text('Picha haipatikani')),
-      ]);
+      content = Stack(
+        fit: StackFit.expand,
+        children: [
+          placeholder,
+          if (url.value case final u?)
+            GestureDetector(
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (c) => Dialog(child: InteractiveViewer(child: Image.network(u))),
+              ),
+              child: Image.network(
+                u,
+                fit: BoxFit.cover,
+                frameBuilder: (_, child, frame, sync) => sync
+                    ? child
+                    : AnimatedOpacity(
+                        opacity: frame == null ? 0 : 1,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        child: child,
+                      ),
+                errorBuilder: (_, _, _) => const Center(child: Text('Picha haipatikani')),
+              ),
+            )
+          else if (url.hasError)
+            const Center(child: Text('Picha haipatikani')),
+        ],
+      );
     }
 
     return ClipRSuperellipse(

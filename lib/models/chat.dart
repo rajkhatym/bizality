@@ -5,11 +5,8 @@ class Channel {
   final String name;
   final String description;
 
-  factory Channel.fromMap(Map<String, dynamic> m) => Channel(
-        id: m['id'] as int,
-        name: m['name'] as String,
-        description: (m['description'] as String?) ?? '',
-      );
+  factory Channel.fromMap(Map<String, dynamic> m) =>
+      Channel(id: m['id'] as int, name: m['name'] as String, description: (m['description'] as String?) ?? '');
 }
 
 class Message {
@@ -42,16 +39,16 @@ class Message {
   final bool pending;
 
   factory Message.fromMap(Map<String, dynamic> m) => Message(
-        id: m['id'] as int,
-        channelId: m['channel_id'] as int,
-        userId: m['user_id'] as String,
-        body: (m['body'] as String?) ?? '',
-        attachmentPath: m['attachment_path'] as String?,
-        orderId: m['order_id'] as int?,
-        createdAt: DateTime.parse(m['created_at'] as String),
-        clientId: m['client_id'] as String?,
-        thumb: m['attachment_thumb'] as String?,
-      );
+    id: m['id'] as int,
+    channelId: m['channel_id'] as int,
+    userId: m['user_id'] as String,
+    body: (m['body'] as String?) ?? '',
+    attachmentPath: m['attachment_path'] as String?,
+    orderId: m['order_id'] as int?,
+    createdAt: DateTime.parse(m['created_at'] as String),
+    clientId: m['client_id'] as String?,
+    thumb: m['attachment_thumb'] as String?,
+  );
 
   /// Namba ya order ya kwanza iliyotajwa kama "#123" kwenye ujumbe.
   static int? findOrderRef(String text) {

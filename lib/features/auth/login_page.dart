@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/config.dart';
 import '../../core/supa.dart';
 import '../../data/repo.dart';
+import '../../core/ux.dart';
 import '../common.dart';
 
 class LoginPage extends StatefulWidget {
@@ -60,11 +61,12 @@ class _LoginPageState extends State<LoginPage> {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: Card(
-              shape: const RoundedRectangleBorder(),
-              color: Colors.transparent,
+            child: PrintBox(
+              margin: const EdgeInsets.only(right: 4, bottom: 4),
+              padding: EdgeInsets.zero,
+              lift: 5,
               child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(24),
                 // AutofillGroup: kifaa (Google/iCloud Keychain, kivinjari) kinajaza
                 // barua pepe na nenosiri, na kupendekeza nenosiri imara wakati wa kujisajili.
                 child: AutofillGroup(
@@ -73,12 +75,12 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.forum_rounded, size: 44, color: Theme.of(context).colorScheme.primary),
+                        Icon(Icons.forum_outlined, size: 40, color: Theme.of(context).colorScheme.primary),
                         const SizedBox(height: 8),
                         Text(
                           AppConfig.appName,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall,
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         Text(_signUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti yako', textAlign: TextAlign.center),
                         const SizedBox(height: 24),
@@ -121,16 +123,12 @@ class _LoginPageState extends State<LoginPage> {
                           onFieldSubmitted: (_) => _submit(),
                         ),
                         const SizedBox(height: 20),
-                        FilledButton(
+                        PrintButton(
+                          expand: true,
+                          label: _busy ? 'Subiri…' : (_signUp ? 'Jisajili' : 'Ingia'),
                           onPressed: _busy ? null : _submit,
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 150),
-                              child: Text(_busy ? 'Subiri…' : (_signUp ? 'Jisajili' : 'Ingia'), key: ValueKey(_busy)),
-                            ),
-                          ),
                         ),
+                        const SizedBox(height: 8),
                         TextButton(
                           onPressed: _busy ? null : () => setState(() => _signUp = !_signUp),
                           child: Text(_signUp ? 'Tayari una akaunti? Ingia' : 'Huna akaunti? Jisajili'),

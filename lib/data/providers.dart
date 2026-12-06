@@ -19,8 +19,10 @@ final authUserProvider = StreamProvider<User?>((ref) async* {
 final profilesProvider = StreamProvider<Map<String, Profile>>((ref) {
   final user = ref.watch(authUserProvider).value;
   if (user == null) return Stream.value(const {});
-  return swr('profiles', supa.from('profiles').stream(primaryKey: ['id']))
-      .map((rows) => {for (final r in rows) r['id'] as String: Profile.fromMap(r)});
+  return swr(
+    'profiles',
+    supa.from('profiles').stream(primaryKey: ['id']),
+  ).map((rows) => {for (final r in rows) r['id'] as String: Profile.fromMap(r)});
 });
 
 final myProfileProvider = Provider<Profile?>((ref) {
@@ -30,8 +32,10 @@ final myProfileProvider = Provider<Profile?>((ref) {
 });
 
 final channelsProvider = StreamProvider<List<Channel>>((ref) {
-  return swr('channels', supa.from('channels').stream(primaryKey: ['id']).order('name', ascending: true))
-      .map((rows) => rows.map(Channel.fromMap).toList());
+  return swr(
+    'channels',
+    supa.from('channels').stream(primaryKey: ['id']).order('name', ascending: true),
+  ).map((rows) => rows.map(Channel.fromMap).toList());
 });
 
 /// Jumbe 300 za mwisho za channel, za zamani kwanza.
@@ -50,34 +54,43 @@ final messagesProvider = StreamProvider.autoDispose.family<List<Message>, int>((
 
 /// Ujumbe wa mwisho wa kila channel (kwa orodha ya channels, kama WhatsApp).
 final lastMessagesProvider = StreamProvider<Map<int, Message>>((ref) {
-  return swr('last_messages',
-          supa.from('messages').stream(primaryKey: ['id']).order('created_at', ascending: false).limit(200))
-      .map((rows) {
-        final out = <int, Message>{};
-        for (final r in rows) {
-          final m = Message.fromMap(r);
-          out.putIfAbsent(m.channelId, () => m);
-        }
-        return out;
-      });
+  return swr(
+    'last_messages',
+    supa.from('messages').stream(primaryKey: ['id']).order('created_at', ascending: false).limit(200),
+  ).map((rows) {
+    final out = <int, Message>{};
+    for (final r in rows) {
+      final m = Message.fromMap(r);
+      out.putIfAbsent(m.channelId, () => m);
+    }
+    return out;
+  });
 });
 
 /// Orders ambazo mtumiaji anaruhusiwa kuona (RLS inachuja kwa role).
 final ordersProvider = StreamProvider<List<Order>>((ref) {
   final user = ref.watch(authUserProvider).value;
   if (user == null) return Stream.value(const []);
-  return swr('orders',
-          supa.from('orders').stream(primaryKey: ['id']).order('created_at', ascending: false).limit(500))
-      .map((rows) => rows.map(Order.fromMap).toList());
+  return swr(
+    'orders',
+    supa.from('orders').stream(primaryKey: ['id']).order('created_at', ascending: false).limit(500),
+  ).map((rows) => rows.map(Order.fromMap).toList());
 });
 
 /// Orders pamoja na mabadiliko ya optimistic (hali mpya inaonekana mara moja,
 /// kabla seva haijajibu).
 final visibleOrdersProvider = Provider<AsyncValue<List<Order>>>((ref) {
   final over = ref.watch(orderOverridesProvider);
-  return ref.watch(ordersProvider).whenData((list) => over.isEmpty
-      ? list
-      : [for (final o in list) over[o.id] == null ? o : o.withStatus(over[o.id]!.status, assignedTo: over[o.id]!.assignedTo)]);
+  return ref
+      .watch(ordersProvider)
+      .whenData(
+        (list) => over.isEmpty
+            ? list
+            : [
+                for (final o in list)
+                  over[o.id] == null ? o : o.withStatus(over[o.id]!.status, assignedTo: over[o.id]!.assignedTo),
+              ],
+      );
 });
 
 final orderProvider = Provider.autoDispose.family<AsyncValue<Order?>, int>((ref, id) {
@@ -100,18 +113,17 @@ class PendingMessages extends Notifier<Map<int, List<Message>>> {
   Map<int, List<Message>> build() => const {};
 
   void add(Message m) => state = {
-        ...state,
-        m.channelId: [...?state[m.channelId], m],
-      };
+    ...state,
+    m.channelId: [...?state[m.channelId], m],
+  };
 
   void remove(int channelId, String clientId) => state = {
-        ...state,
-        channelId: [...?state[channelId]?.where((m) => m.clientId != clientId)],
-      };
+    ...state,
+    channelId: [...?state[channelId]?.where((m) => m.clientId != clientId)],
+  };
 }
 
-final pendingMessagesProvider =
-    NotifierProvider<PendingMessages, Map<int, List<Message>>>(PendingMessages.new);
+final pendingMessagesProvider = NotifierProvider<PendingMessages, Map<int, List<Message>>>(PendingMessages.new);
 
 /// Id za jumbe zilizofichwa (zinasubiri kufutwa; zinaweza kutenduliwa).
 class HiddenIds extends Notifier<Set<int>> {
@@ -127,25 +139,29 @@ final hiddenMessagesProvider = NotifierProvider<HiddenIds, Set<int>>(HiddenIds.n
 class OrderOverrides extends Notifier<Map<int, ({OrderStatus status, String? assignedTo})>> {
   @override
   Map<int, ({OrderStatus status, String? assignedTo})> build() => const {};
-  void set(int id, OrderStatus s, {String? assignedTo}) =>
-      state = {...state, id: (status: s, assignedTo: assignedTo)};
+  void set(int id, OrderStatus s, {String? assignedTo}) => state = {...state, id: (status: s, assignedTo: assignedTo)};
   void clear(int id) => state = {...state}..remove(id);
 }
 
-final orderOverridesProvider =
-    NotifierProvider<OrderOverrides, Map<int, ({OrderStatus status, String? assignedTo})>>(OrderOverrides.new);
+final orderOverridesProvider = NotifierProvider<OrderOverrides, Map<int, ({OrderStatus status, String? assignedTo})>>(
+  OrderOverrides.new,
+);
 
 /// Maoni yanayotumwa sasa hivi, kwa order.
 class PendingComments extends Notifier<Map<int, List<OrderComment>>> {
   @override
   Map<int, List<OrderComment>> build() => const {};
-  void add(int orderId, OrderComment c) => state = {...state, orderId: [...?state[orderId], c]};
-  void remove(int orderId, String clientId) =>
-      state = {...state, orderId: [...?state[orderId]?.where((c) => c.clientId != clientId)]};
+  void add(int orderId, OrderComment c) => state = {
+    ...state,
+    orderId: [...?state[orderId], c],
+  };
+  void remove(int orderId, String clientId) => state = {
+    ...state,
+    orderId: [...?state[orderId]?.where((c) => c.clientId != clientId)],
+  };
 }
 
-final pendingCommentsProvider =
-    NotifierProvider<PendingComments, Map<int, List<OrderComment>>>(PendingComments.new);
+final pendingCommentsProvider = NotifierProvider<PendingComments, Map<int, List<OrderComment>>>(PendingComments.new);
 
 final orderEventsProvider = StreamProvider.autoDispose.family<List<OrderEvent>, int>((ref, orderId) {
   return supa
@@ -166,7 +182,6 @@ final orderCommentsProvider = StreamProvider.autoDispose.family<List<OrderCommen
 });
 
 /// Link ya muda (saa 1) ya faili kwenye bucket binafsi.
-final signedUrlProvider =
-    FutureProvider.autoDispose.family<String, ({String bucket, String path})>((ref, f) {
+final signedUrlProvider = FutureProvider.autoDispose.family<String, ({String bucket, String path})>((ref, f) {
   return supa.storage.from(f.bucket).createSignedUrl(f.path, 3600);
 });
