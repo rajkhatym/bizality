@@ -7,9 +7,10 @@ ThemeData buildTheme(Brightness b) {
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    // Zambarau ya app juu, hata kwenye dark mode.
     appBarTheme: AppBarTheme(
-      backgroundColor: b == Brightness.light ? brand : scheme.surface,
-      foregroundColor: b == Brightness.light ? Colors.white : scheme.onSurface,
+      backgroundColor: b == Brightness.light ? brand : const Color(0xFF35113A),
+      foregroundColor: Colors.white,
     ),
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     cardTheme: const CardThemeData(margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6)),

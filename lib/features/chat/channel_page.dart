@@ -199,6 +199,12 @@ class _MessageTile extends StatelessWidget {
   final bool canDelete;
   final bool mine;
 
+  // Rangi angavu zaidi kwa dark mode ili majina yasomeke.
+  static const _nameColorsDark = [
+    Color(0xFF4DD0C8), Color(0xFF8C9EFF), Color(0xFFFFAB66), Color(0xFFF48FB1),
+    Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFCE93D8), Color(0xFFBCAAA4),
+  ];
+
   static const _nameColors = [
     Color(0xFF0B7A75), Color(0xFF3949AB), Color(0xFFD35400), Color(0xFFAD1457),
     Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF6A1B9A), Color(0xFF795548),
@@ -209,7 +215,8 @@ class _MessageTile extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final name = author?.displayName ?? 'Mtumiaji';
-    final nameColor = _nameColors[name.codeUnits.fold<int>(0, (a, b) => a + b) % _nameColors.length];
+    final palette = dark ? _nameColorsDark : _nameColors;
+    final nameColor = palette[name.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length];
     final bubbleColor = mine
         ? (dark ? const Color(0xFF4A2E57) : const Color(0xFFE3CDEB))
         : (dark ? const Color(0xFF2A2433) : Colors.white);
