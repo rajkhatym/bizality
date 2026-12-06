@@ -17,7 +17,7 @@ enum OrderStatus {
   onTheWay('on_the_way', 'Iko njiani'),
   delivered('delivered', 'Imefika'),
   shipped('shipped', 'Imetumwa mkoani'),
-  cancelled('cancelled', 'Imefutwa');
+  cancelled('cancelled', 'Imesitishwa');
 
   const OrderStatus(this.value, this.label);
   final String value;

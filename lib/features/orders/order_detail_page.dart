@@ -227,7 +227,7 @@ class _Info extends StatelessWidget {
   OrderAction.ship => (Icons.receipt_long, 'Tuma mzigo'),
   OrderAction.sendSms => (Icons.sms, 'Tuma SMS tena'),
   OrderAction.edit => (Icons.edit, 'Hariri order'),
-  OrderAction.cancel => (Icons.cancel, 'Futa order'),
+  OrderAction.cancel => (Icons.cancel, 'Sitisha order'),
 };
 
 /// Inafanya hatua ya order na kuonyesha matokeo. Inarudisha baada ya kumaliza.
@@ -266,7 +266,7 @@ Future<void> runOrderAction(BuildContext context, Order o, OrderAction action) a
     case OrderAction.accept:
       await optimistic(OrderStatus.accepted, () => Repo.accept(o.id), 'Umechukua order #${o.id}');
     case OrderAction.startDelivery:
-      await optimistic(OrderStatus.onTheWay, () => Repo.startDelivery(o.id), 'Safari njema!');
+      await optimistic(OrderStatus.onTheWay, () => Repo.startDelivery(o.id), 'Order #${o.id} iko njiani');
     case OrderAction.markDelivered:
       final note = await _ask(context, 'Imefika kwa mteja', 'Maelezo (mfano: amepokea mwenyewe)', 'Hifadhi');
       if (note == null || !context.mounted) return;
@@ -285,13 +285,13 @@ Future<void> runOrderAction(BuildContext context, Order o, OrderAction action) a
       context.go('/orders/${o.id}/edit');
     case OrderAction.cancel:
       // Hakuna "Una uhakika?": tunauliza sababu tu, kisha order inaonekana
-      // imefutwa mara moja na "Tendua" inapatikana kwa sekunde 5.
-      final reason = await _ask(context, 'Sababu ya kufuta order #${o.id}', 'Mfano: mteja ameghairi', 'Futa');
+      // imesitishwa mara moja na "Tendua" inapatikana kwa sekunde 5.
+      final reason = await _ask(context, 'Sababu ya kusitisha order #${o.id}', 'Mfano: mteja ameghairi', 'Sitisha');
       if (reason == null || !context.mounted) return;
       overrides.set(o.id, OrderStatus.cancelled);
       await undoable(
         context,
-        message: 'Order #${o.id} imefutwa',
+        message: 'Order #${o.id} imesitishwa',
         onUndo: () => overrides.clear(o.id),
         commit: () async {
           try {
@@ -425,10 +425,10 @@ class _ShipSheetState extends State<ShipSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Tuma mzigo — Order #${widget.order.id}',
+              'Tuma mzigo wa order #${widget.order.id}',
               style: Theme.of(context).textTheme.titleLarge?.merge(tabular),
             ),
-            Text('${widget.order.customerName} • ${widget.order.destination}'),
+            Text('${widget.order.customerName} · ${widget.order.destination}'),
             const SizedBox(height: 16),
             TextField(
               controller: _transporter,
@@ -548,7 +548,7 @@ class _ActivityState extends ConsumerState<_Activity> {
             leading: Icon(_eventIcon(e.kind), size: 20),
             title: Text(e.note),
             subtitle: Text(
-              '${widget.profiles[e.userId]?.displayName ?? 'Mfumo'} • ${dateTime(e.createdAt)}',
+              '${widget.profiles[e.userId]?.displayName ?? 'Mfumo'} · ${dateTime(e.createdAt)}',
               style: tabular,
             ),
           ),
@@ -575,7 +575,7 @@ class _ActivityState extends ConsumerState<_Activity> {
         ),
         Expanded(
           child: items.isEmpty
-              ? const Center(child: Text('Bado hakuna kitu'))
+              ? const Center(child: Text('Bado hakuna historia wala maoni'))
               : ListView(children: [for (final i in items) i.$2]),
         ),
         Padding(
@@ -586,7 +586,7 @@ class _ActivityState extends ConsumerState<_Activity> {
                 child: TextField(
                   controller: _text,
                   onSubmitted: (_) => _send(),
-                  decoration: const InputDecoration(isDense: true, hintText: 'Andika kuhusu order hii...'),
+                  decoration: const InputDecoration(isDense: true, hintText: 'Andika kuhusu order hii'),
                 ),
               ),
               IconButton(tooltip: 'Tuma', onPressed: _send, icon: const Icon(Icons.send)),

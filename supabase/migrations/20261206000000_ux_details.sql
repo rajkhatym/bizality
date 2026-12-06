@@ -72,3 +72,22 @@ $$;
 
 revoke execute on function public.mark_shipped(bigint, text, text, text, text) from public, anon;
 grant execute on function public.mark_shipped(bigint, text, text, text, text) to authenticated;
+
+-- Order "inasitishwa", haifutwi: inabaki kwenye historia. Maneno sasa yanasema hivyo
+-- (neno "futa" linabaki kwa kufuta ujumbe tu).
+create or replace function public.cancel_order(p_order_id bigint, p_reason text default '')
+returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Admin tu ndiye anaweza kusitisha order';
+  end if;
+  update public.orders set status = 'cancelled' where id = p_order_id and status not in ('delivered', 'shipped');
+  if not found then
+    raise exception 'Order hii haiwezi kusitishwa';
+  end if;
+  insert into public.order_events (order_id, user_id, kind, note)
+  values (p_order_id, auth.uid(), 'cancelled', coalesce(nullif(p_reason, ''), 'Order imesitishwa'));
+end;
+$$;

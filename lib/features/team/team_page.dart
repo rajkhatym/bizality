@@ -40,7 +40,7 @@ class TeamPage extends ConsumerWidget {
                 child: ListTile(
                   leading: Avatar(name: me.displayName, radius: 22),
                   title: Text(me.displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('Wewe • ${me.role.label}'),
+                  subtitle: Text('Wewe · ${me.role.label}'),
                   trailing: IconButton(
                     tooltip: 'Hariri wasifu',
                     icon: const Icon(Icons.edit),

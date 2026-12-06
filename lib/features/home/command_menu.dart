@@ -160,7 +160,7 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
                   autofocus: true,
                   onChanged: (_) => setState(() => _sel = 0),
                   decoration: const InputDecoration(
-                    hintText: 'Tafuta order, mteja, channel au ukurasa…',
+                    hintText: 'Tafuta order, mteja, channel au ukurasa',
                     prefixIcon: Icon(Icons.search),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(vertical: 18),
