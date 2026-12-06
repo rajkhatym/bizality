@@ -34,3 +34,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Roboto ndani ya app, ili maandishi yaonekane hata bila kufikia fonts.gstatic.com.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
