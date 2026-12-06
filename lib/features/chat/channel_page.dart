@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'channel_status.dart';
 import '../home/split_view.dart';
 import '../../core/format.dart';
 import '../../core/supa.dart';
@@ -13,6 +14,7 @@ import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
 import '../../models/chat.dart';
+import '../../models/order.dart';
 import '../../models/profile.dart';
 import '../common.dart';
 import 'attachment_image.dart';
@@ -136,16 +138,11 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(capFirst(channel?.name ?? ''), overflow: TextOverflow.ellipsis),
-                  if ((channel?.description ?? '').isNotEmpty)
-                    Text(
-                      channel!.description,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  _ChannelSubtitle(
+                    channelId: widget.channelId,
+                    name: channel?.name ?? '',
+                    description: channel?.description ?? '',
+                  ),
                 ],
               ),
             ),
@@ -253,6 +250,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                                 maxLines: 5,
                                 textInputAction: TextInputAction.send,
                                 onSubmitted: (_) => _send(),
+                                onChanged: (_) => ref.read(typingRoomProvider(widget.channelId)).ping(),
                                 decoration: InputDecoration(
                                   hintText: hasKeyboard
                                       ? 'Andika ujumbe  ·  Enter kutuma, Shift+Enter mstari mpya'
@@ -504,6 +502,69 @@ class _MessageTile extends StatelessWidget {
           hidden.show(message.id);
           if (context.mounted) showSnack(context, friendlyError(e), error: true);
         }
+      },
+    );
+  }
+}
+
+/// Mstari chini ya jina la channel: "Asha anaandika…" mtu akiandika, la sivyo
+/// hali ya kazi ya sasa (orders zinazosubiri, njiani, SMS zilizoshindwa).
+class _ChannelSubtitle extends ConsumerWidget {
+  const _ChannelSubtitle({required this.channelId, required this.name, required this.description});
+  final int channelId;
+  final String name;
+  final String description;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final base = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: scheme.onSurfaceVariant);
+    final orders = ref.watch(visibleOrdersProvider).value ?? const <Order>[];
+    final profiles = ref.watch(profilesProvider).value ?? const <String, Profile>{};
+    final room = ref.watch(typingRoomProvider(channelId));
+    final parts = channelStatus(name, orders, DateTime.now());
+
+    Widget status() {
+      if (parts == null) {
+        if (description.isEmpty) return const SizedBox.shrink();
+        return Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: base);
+      }
+      final spans = <InlineSpan>[];
+      for (final (i, p) in parts.indexed) {
+        if (i > 0) spans.add(const TextSpan(text: '  ·  '));
+        spans.add(
+          TextSpan(
+            text: p.text,
+            style: p.alert ? TextStyle(color: scheme.error, fontWeight: FontWeight.w500) : null,
+          ),
+        );
+      }
+      return Text.rich(
+        TextSpan(children: spans),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: base.merge(tabularSans),
+      );
+    }
+
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: room.typing,
+      builder: (context, ids, _) {
+        final label = typingLabel([for (final id in ids) (profiles[id]?.displayName ?? 'Mtu').split(' ').first]);
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          layoutBuilder: (current, previous) =>
+              Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+          child: label == null
+              ? KeyedSubtree(key: const ValueKey('status'), child: status())
+              : Text(
+                  label,
+                  key: const ValueKey('typing'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: base.copyWith(color: scheme.primary, fontStyle: FontStyle.italic),
+                ),
+        );
       },
     );
   }

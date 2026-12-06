@@ -1,5 +1,7 @@
 // Data ya mfano kwa hali ya demo: flutter run --dart-define=DEMO=true
 // Haitumii Supabase; inaonyesha jinsi app inavyoonekana.
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart';
 
 import '../data/providers.dart';
@@ -293,6 +295,11 @@ List<Override> demoOverrides() => [
     ),
   ),
   orderEventsProvider.overrideWith((ref, id) => Stream.value(_events(id))),
+  typingRoomProvider.overrideWith((ref, id) {
+    final room = _DemoTypingRoom(id, demoMe.id)..start();
+    ref.onDispose(room.dispose);
+    return room;
+  }),
   orderCommentsProvider.overrideWith((ref, id) => Stream.value(_comments(id))),
   // Kuchelewa kidogo ili picha ndogo ya blur ionekane kama mtandaoni.
   signedUrlProvider.overrideWith((ref, f) async {
@@ -304,3 +311,31 @@ List<Override> demoOverrides() => [
 /// Picha ndogo (24px) ya risiti ya mfano, kwa blur placeholder.
 const _risitiThumb =
     '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSTwNOBs+1WxIGMmE1HJ4GmfCLeRKwOMiFufqa7pf9e3HWoChaZtijcGznA/wrPkRHsYHF/wDCvbr/AKCEH/fs0V3yFiPmXafrmilyRF7GAxADK3HI96iKMzuydVbtj/GrAXBJB601kUZck8c9TVmpJRUSTBnCkrk9MHNFA2rH/9k=';
+
+/// Demo: mfanyakazi "anaandika" kwa sekunde chache kila baada ya muda.
+class _DemoTypingRoom extends TypingRoom {
+  _DemoTypingRoom(super.channelId, super.myId);
+  Timer? _loop;
+
+  @override
+  void start() {
+    final who = {1: 'u5', 2: 'u2', 3: 'u3'}[channelId] ?? 'u4';
+    void burst() {
+      for (var i = 0; i < 3; i++) {
+        Timer(Duration(seconds: i), () => heard(who));
+      }
+    }
+
+    Timer(const Duration(seconds: 2), burst);
+    _loop = Timer.periodic(const Duration(seconds: 16), (_) => burst());
+  }
+
+  @override
+  void ping() {}
+
+  @override
+  void dispose() {
+    _loop?.cancel();
+    super.dispose();
+  }
+}

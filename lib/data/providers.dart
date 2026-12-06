@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -184,4 +187,73 @@ final orderCommentsProvider = StreamProvider.autoDispose.family<List<OrderCommen
 /// Link ya muda (saa 1) ya faili kwenye bucket binafsi.
 final signedUrlProvider = FutureProvider.autoDispose.family<String, ({String bucket, String path})>((ref, f) {
   return supa.storage.from(f.bucket).createSignedUrl(f.path, 3600);
+});
+
+/// Nani anaandika kwenye channel sasa hivi. Inatumia Realtime broadcast
+/// (haihifadhiwi kwenye database): kila anayeandika anatuma "ping", na jina
+/// linapotea sekunde 4 bila ping mpya.
+class TypingRoom {
+  TypingRoom(this.channelId, this.myId);
+  final int channelId;
+  final String? myId;
+  final typing = ValueNotifier<Set<String>>(const {});
+  final _until = <String, DateTime>{};
+  Timer? _tick;
+  RealtimeChannel? _ch;
+  DateTime _lastPing = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _disposed = false;
+
+  static const ttl = Duration(seconds: 4);
+
+  void start() {
+    _ch = supa
+        .channel('typing:$channelId')
+        .onBroadcast(event: 'typing', callback: (p) => heard(p['user_id'] as String?))
+        .subscribe();
+  }
+
+  /// Mtu fulani ameandika (kutoka mtandaoni au demo).
+  void heard(String? userId) {
+    if (_disposed || userId == null || userId == myId) return;
+    _until[userId] = DateTime.now().add(ttl);
+    _emit();
+    _tick ??= Timer.periodic(const Duration(milliseconds: 500), (_) => _emit());
+  }
+
+  /// Mimi ninaandika: tuma ping, si zaidi ya mara moja kila sekunde 2.
+  void ping() {
+    final now = DateTime.now();
+    if (now.difference(_lastPing) < const Duration(seconds: 2) || myId == null) return;
+    _lastPing = now;
+    _ch?.sendBroadcastMessage(event: 'typing', payload: {'user_id': myId});
+  }
+
+  /// Nimetuma ujumbe: wengine waache kuniona "ninaandika" mara moja.
+  void stop(String userId) {
+    if (_until.remove(userId) != null) _emit();
+  }
+
+  void _emit() {
+    final now = DateTime.now();
+    _until.removeWhere((_, t) => t.isBefore(now));
+    final next = _until.keys.toSet();
+    if (!setEquals(next, typing.value)) typing.value = next;
+    if (_until.isEmpty) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
+
+  void dispose() {
+    _disposed = true;
+    _tick?.cancel();
+    if (_ch != null) supa.removeChannel(_ch!);
+    typing.dispose();
+  }
+}
+
+final typingRoomProvider = Provider.autoDispose.family<TypingRoom, int>((ref, channelId) {
+  final room = TypingRoom(channelId, ref.watch(myProfileProvider)?.id)..start();
+  ref.onDispose(room.dispose);
+  return room;
 });
