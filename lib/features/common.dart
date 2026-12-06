@@ -16,7 +16,7 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     // Minimalist: herufi za kwanza kwenye duara hafifu, bila rangi nyingi.
     final scheme = Theme.of(context).colorScheme;
-    // Duara tulivu lenye herufi za serif, kama jina lililoandikwa kwenye daftari.
+    // Duara tulivu lenye herufi za kwanza.
     return Container(
       width: radius * 2,
       height: radius * 2,
@@ -25,10 +25,10 @@ class Avatar extends StatelessWidget {
       child: Text(
         initials(name),
         style: TextStyle(
-          fontFamily: 'Instrument Serif',
+          fontFamily: 'Inter',
           color: scheme.onSurface,
-          fontSize: radius * 0.95,
-          fontWeight: FontWeight.w400,
+          fontSize: radius * 0.72,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

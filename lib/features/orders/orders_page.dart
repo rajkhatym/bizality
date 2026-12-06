@@ -156,28 +156,26 @@ class _Summary extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    // Kama kufungua ukurasa wa shajara: tarehe kwa kalamu, idadi ya leo
-    // imepigiwa marker, na tahadhari kwa kalamu nyekundu.
+    // Muhtasari wa leo: tarehe, idadi kubwa ya orders, thamani, na tahadhari
+    // nyekundu SMS zikishindwa.
     final date = DateFormat('EEEE, d MMMM', 'sw').format(today);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Hand(date, size: 24),
+          Callout(date, size: 24),
           const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Marker(
-                child: Text(
-                  '${todays.length}',
-                  style: t.displaySmall?.merge(display).copyWith(fontSize: 56, height: 1),
-                ),
-              ),
+              Text('${todays.length}', style: t.displaySmall?.merge(display).copyWith(fontSize: 44, height: 1)),
               const SizedBox(width: 12),
-              Text('orders leo', style: t.headlineSmall?.copyWith(fontSize: 24)),
+              Text(
+                'orders leo',
+                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w500, color: muted),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -185,7 +183,7 @@ class _Summary extends StatelessWidget {
             '$completed zimekamilika · ${tsh(value)}',
             style: t.bodyMedium?.merge(tabularSans).copyWith(color: muted),
           ),
-          if (smsFailed > 0) ...[const SizedBox(height: 4), Hand('$smsFailed SMS zimeshindwa', red: true, size: 21)],
+          if (smsFailed > 0) ...[const SizedBox(height: 4), Callout('$smsFailed SMS zimeshindwa', red: true, size: 21)],
         ],
       ),
     );
@@ -203,7 +201,7 @@ class _OrderList extends ConsumerWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Hand(empty, size: 24, textAlign: TextAlign.center),
+          child: Callout(empty, size: 24, textAlign: TextAlign.center),
         ),
       );
     }
@@ -211,7 +209,7 @@ class _OrderList extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final small = theme.textTheme.bodySmall?.merge(tabularSans).copyWith(color: theme.colorScheme.outline);
-    // Kama orodha kwenye daftari: mistari hafifu kati ya orders, hakuna kadi.
+    // Orodha safi: mistari hafifu kati ya orders, hakuna kadi.
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 96),
       itemCount: orders.length,
@@ -238,7 +236,7 @@ class _OrderList extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(tsh(o.amount), style: display.copyWith(fontSize: 21)),
+                    Text(tsh(o.amount), style: display.copyWith(fontSize: 16, letterSpacing: -0.2)),
                   ],
                 ),
                 const SizedBox(height: 3),

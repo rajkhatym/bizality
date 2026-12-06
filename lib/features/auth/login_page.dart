@@ -81,7 +81,7 @@ class _LoginPageState extends State<LoginPage> {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        Hand(
+                        Callout(
                           _signUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti yako',
                           size: 24,
                           textAlign: TextAlign.center,

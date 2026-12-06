@@ -132,7 +132,7 @@ class _Info extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SelectableText(value, style: t.bodyLarge?.merge(tabularSans)),
-                if (hint != null) Hand(hint, size: 19),
+                if (hint != null) Callout(hint, size: 19),
               ],
             ),
           ),
@@ -166,8 +166,7 @@ class _Info extends StatelessWidget {
                   style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
                 ),
                 const SizedBox(height: 14),
-                // Kiasi kimepigiwa marker, kama ulivyoangazia kwenye daftari.
-                Marker(child: Text(tsh(o.amount), style: t.headlineMedium?.merge(display).copyWith(fontSize: 40))),
+                Text(tsh(o.amount), style: t.headlineMedium?.merge(display).copyWith(fontSize: 30)),
                 const SizedBox(height: 10),
                 const NoteRule(),
                 const SizedBox(height: 6),
@@ -178,7 +177,7 @@ class _Info extends StatelessWidget {
                   o.destination.isEmpty ? '-' : o.destination,
                 ),
                 if (worker != null) fact(Icons.badge, worker.displayName, hint: 'Anaishughulikia'),
-                // Maelezo ya admin yanaonekana kama yameandikwa kwa kalamu pembeni.
+                // Maelezo ya admin, pamoja na ikoni ndogo.
                 if (o.notes.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -187,7 +186,7 @@ class _Info extends StatelessWidget {
                       children: [
                         Icon(Icons.edit_note, size: 22, color: Tone.of(context).pen),
                         const SizedBox(width: 10),
-                        Expanded(child: Hand(o.notes, size: 22)),
+                        Expanded(child: Callout(o.notes, size: 22, color: Theme.of(context).colorScheme.onSurface)),
                       ],
                     ),
                   ),
@@ -216,7 +215,7 @@ class _Info extends StatelessWidget {
                     style: t.bodyMedium?.copyWith(color: muted),
                   ),
                   if (o.smsStatus == SmsStatus.failed && o.smsError != null)
-                    Padding(padding: const EdgeInsets.only(top: 6), child: Hand(o.smsError!, red: true, size: 19)),
+                    Padding(padding: const EdgeInsets.only(top: 6), child: Callout(o.smsError!, red: true, size: 19)),
                   if (o.receiptPath != null) ...[
                     const SizedBox(height: 12),
                     AttachmentImage(bucket: 'receipts', path: o.receiptPath!, thumb: o.receiptThumb, maxHeight: 320),
@@ -573,12 +572,12 @@ class _ActivityState extends ConsumerState<_Activity> {
         const ListTile(
           title: Text(
             'Historia na mjadala',
-            style: TextStyle(fontFamily: serif, fontSize: 26, fontWeight: FontWeight.w400),
+            style: TextStyle(fontFamily: serif, fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
         Expanded(
           child: items.isEmpty
-              ? const Center(child: Hand('Bado hakuna historia wala maoni', size: 22))
+              ? const Center(child: Callout('Bado hakuna historia wala maoni', size: 22))
               : ListView(children: [for (final i in items) i.$2]),
         ),
         Padding(

@@ -125,7 +125,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                   ? const Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
-                        child: Hand(
+                        child: Callout(
                           'Anzisha mazungumzo 👋 Taja order kwa #namba, mfano #12',
                           size: 24,
                           textAlign: TextAlign.center,
@@ -234,10 +234,10 @@ class _DayDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Siku imeandikwa kwa kalamu katikati, kama tarehe kwenye shajara.
+    // Lebo ya siku katikati, kijivu tulivu.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Center(child: Hand(label, size: 21, color: Theme.of(context).colorScheme.outline)),
+      child: Center(child: Callout(label, size: 21, color: Theme.of(context).colorScheme.outline)),
     );
   }
 }
@@ -304,7 +304,7 @@ class _MessageTile extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxWidth),
       margin: EdgeInsets.only(top: showHeader ? 6 : 2),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
-      // Ukurasa wa daftari: wengine = weupe wenye mstari hafifu, wewe = karatasi ya joto.
+      // Wengine = weupe wenye mstari hafifu, wewe = rangi ya joto hafifu.
       decoration: BoxDecoration(
         color: bubbleColor,
         borderRadius: radius,

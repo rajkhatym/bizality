@@ -14,8 +14,13 @@ import 'theme.dart';
 // Namba ndogo kwa sans, kila tarakimu ikiwa na upana sawa.
 const tabular = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
 
-// Namba kubwa (hesabu ya leo, kiasi cha order): serif maridadi.
-const display = TextStyle(fontFamily: serif, fontWeight: FontWeight.w400, letterSpacing: 0.2);
+// Namba kubwa (hesabu ya leo, kiasi cha order): nzito, tarakimu za upana sawa.
+const display = TextStyle(
+  fontFamily: serif,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -0.8,
+  fontFeatures: [FontFeature.tabularFigures()],
+);
 
 /// Namba za upana sawa ndani ya maandishi ya kawaida (sans), kwa sentensi ndefu.
 const tabularSans = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
@@ -468,10 +473,10 @@ class NoteRule extends StatelessWidget {
   );
 }
 
-/// Mwandiko wa kalamu: kwa maelezo binafsi na taarifa za kuangazia
-/// (tarehe ya leo, maelezo ya order, tahadhari), si kwa maandishi yote.
-class Hand extends StatelessWidget {
-  const Hand(this.text, {super.key, this.size = 20, this.color, this.red = false, this.textAlign, this.maxLines});
+/// Mstari mdogo wa maelezo (tarehe, kidokezo, tahadhari): kijivu tulivu,
+/// au nyekundu kwa tahadhari.
+class Callout extends StatelessWidget {
+  const Callout(this.text, {super.key, this.size = 20, this.color, this.red = false, this.textAlign, this.maxLines});
   final String text;
   final double size;
   final Color? color;
@@ -488,44 +493,12 @@ class Hand extends StatelessWidget {
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
       style: TextStyle(
-        fontFamily: hand,
-        fontSize: size,
-        height: 1.1,
-        fontWeight: FontWeight.w500,
-        color: color ?? (red ? t.redPen : t.pen),
+        fontFamily: sans,
+        fontSize: size * 0.68,
+        height: 1.4,
+        fontWeight: red ? FontWeight.w500 : FontWeight.w400,
+        color: color ?? (red ? t.redPen : t.muted),
       ),
     );
   }
-}
-
-/// Highlighter ya kalamu nyuma ya maandishi: mstari mpana, umeinama kidogo,
-/// unaofunika nusu ya chini ya herufi (kama kupigia mstari kwa marker).
-class Marker extends StatelessWidget {
-  const Marker({super.key, required this.child, this.color});
-  final Widget child;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _MarkerPainter(color ?? Tone.of(context).marker), child: child);
-}
-
-class _MarkerPainter extends CustomPainter {
-  _MarkerPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height;
-    final path = Path()
-      ..moveTo(-4, h * 0.50)
-      ..quadraticBezierTo(size.width * 0.5, h * 0.44, size.width + 5, h * 0.47)
-      ..lineTo(size.width + 3, h * 0.92)
-      ..quadraticBezierTo(size.width * 0.5, h * 0.98, -3, h * 0.95)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_MarkerPainter old) => old.color != color;
 }

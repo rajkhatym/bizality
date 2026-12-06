@@ -60,8 +60,8 @@ class ChannelsPage extends ConsumerWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 48,
-                            height: 48,
+                            width: 40,
+                            height: 40,
                             decoration: BoxDecoration(
                               color: scheme.surfaceContainerLow,
                               borderRadius: BorderRadius.circular(8),
@@ -71,8 +71,8 @@ class ChannelsPage extends ConsumerWidget {
                                 '#',
                                 style: TextStyle(
                                   fontFamily: serif,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w400,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
@@ -91,8 +91,8 @@ class ChannelsPage extends ConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontFamily: serif,
-                                          fontSize: 21,
-                                          fontWeight: FontWeight.w400,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),

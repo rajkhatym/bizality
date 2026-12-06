@@ -39,23 +39,11 @@ flutter:
 
   # Roboto ndani ya app, ili maandishi yaonekane hata bila kufikia fonts.gstatic.com.
   fonts:
-    # Mtindo wa "warm editorial" (daftari): Instrument Serif kwa vichwa na namba kubwa,
-    # Geist (minimal) kwa maandishi, na mwandiko wa kalamu kwa taarifa za kuangazia.
-    - family: Instrument Serif
+    # Mtindo wa kitaalamu: Inter peke yake, uzito tofauti kwa vichwa na maandishi.
+    - family: Inter
       fonts:
-        - asset: assets/fonts/InstrumentSerif-Regular.ttf
-        - asset: assets/fonts/InstrumentSerif-Italic.ttf
-          style: italic
-    - family: Geist
-      fonts:
-        - asset: assets/fonts/Geist-Regular.ttf
-        - asset: assets/fonts/Geist-Medium.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Geist-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-    - family: Caveat
-      fonts:
-        - asset: assets/fonts/Caveat-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Caveat-Bold.ttf
-          weight: 700
