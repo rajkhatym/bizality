@@ -107,12 +107,48 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !SplitScope.of(context),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        titleSpacing: SplitScope.of(context) ? 16 : 0,
+        title: Row(
           children: [
-            Text('# ${channel?.name ?? ''}'),
-            if ((channel?.description ?? '').isNotEmpty)
-              Text(channel!.description, style: const TextStyle(fontSize: 12)),
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+              ),
+              child: Text(
+                '#',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(channel?.name ?? '', overflow: TextOverflow.ellipsis),
+                  if ((channel?.description ?? '').isNotEmpty)
+                    Text(
+                      channel!.description,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w400,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -161,66 +197,89 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                     ),
             ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            child: _image == null
-                ? const SizedBox(width: double.infinity)
-                : ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.image),
-                    title: Text(_image!.name, overflow: TextOverflow.ellipsis),
-                    trailing: IconButton(
-                      tooltip: 'Ondoa picha',
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _image = null),
-                    ),
-                  ),
-          ),
+          // Sehemu ya kuandika: paneli moja yenye kona za mviringo inayoelea chini.
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 8, 6),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Ambatisha picha',
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    onPressed: () async {
-                      final img = await pickImage(context);
-                      if (img != null) setState(() => _image = img);
-                    },
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: Tone.of(context).card,
+                  shape: RoundedSuperellipseBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
                   ),
-                  Expanded(
-                    child: Focus(
-                      onKeyEvent: hasKeyboard ? _onKey : null,
-                      child: TextField(
-                        controller: _text,
-                        focusNode: _focus,
-                        minLines: 1,
-                        maxLines: 5,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _send(),
-                        decoration: InputDecoration(
-                          hintText: hasKeyboard
-                              ? 'Andika ujumbe  ·  Enter kutuma, Shift+Enter mstari mpya'
-                              : 'Andika ujumbe',
-                          hintMaxLines: 1,
-                          isDense: true,
-                          filled: true,
-                          fillColor: Tone.of(context).card,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        ),
+                  shadows: const [BoxShadow(color: Color(0x0F000000), blurRadius: 16, offset: Offset(0, 4))],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      child: _image == null
+                          ? const SizedBox(width: double.infinity)
+                          : ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.image_outlined),
+                              title: Text(_image!.name, overflow: TextOverflow.ellipsis),
+                              trailing: IconButton(
+                                tooltip: 'Ondoa picha',
+                                icon: const Icon(Icons.close),
+                                onPressed: () => setState(() => _image = null),
+                              ),
+                            ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          IconButton(
+                            tooltip: 'Ambatisha picha',
+                            icon: const Icon(Icons.add_photo_alternate_outlined),
+                            onPressed: () async {
+                              final img = await pickImage(context);
+                              if (img != null) setState(() => _image = img);
+                            },
+                          ),
+                          Expanded(
+                            child: Focus(
+                              onKeyEvent: hasKeyboard ? _onKey : null,
+                              child: TextField(
+                                controller: _text,
+                                focusNode: _focus,
+                                minLines: 1,
+                                maxLines: 5,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _send(),
+                                decoration: InputDecoration(
+                                  hintText: hasKeyboard
+                                      ? 'Andika ujumbe  ·  Enter kutuma, Shift+Enter mstari mpya'
+                                      : 'Andika ujumbe',
+                                  hintMaxLines: 1,
+                                  isDense: true,
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          IconButton.filled(
+                            tooltip: hasKeyboard ? 'Tuma (Enter)' : 'Tuma',
+                            style: IconButton.styleFrom(shape: smooth(12)),
+                            onPressed: _send,
+                            icon: const Icon(Icons.arrow_upward_rounded),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton.filled(
-                    tooltip: hasKeyboard ? 'Tuma (Enter)' : 'Tuma',
-                    onPressed: _send,
-                    icon: const Icon(Icons.send),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -364,21 +423,23 @@ class _MessageTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: InkWell(
-                customBorder: smooth(8),
+                customBorder: smooth(12),
                 onTap: () => context.go('/orders/${message.orderId}'),
                 child: Container(
                   // Eneo la kugusa >= 44px hata kama maandishi ni madogo.
                   constraints: const BoxConstraints(minHeight: 44),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 3)),
+                  decoration: ShapeDecoration(
+                    color: theme.colorScheme.surfaceContainerLow,
+                    shape: RoundedSuperellipseBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: theme.colorScheme.outlineVariant),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.local_shipping, size: 16, color: theme.colorScheme.primary),
+                      Icon(Icons.local_shipping_outlined, size: 16, color: theme.colorScheme.primary),
                       const SizedBox(width: 6),
                       Text(
                         'Fungua Order #${message.orderId}',

@@ -43,9 +43,10 @@ class ChannelsPage extends ConsumerWidget {
         data: (list) => list.isEmpty
             ? const Center(child: Text('Hakuna channel bado'))
             : ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                // Kila channel ni kadi yenye kona za mviringo.
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const NoteRule(indent: 16),
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
                   final c = list[i];
                   final m = last[c.id];
@@ -57,15 +58,18 @@ class ChannelsPage extends ConsumerWidget {
                       : '$who: ${m.body.isEmpty ? '📷 Picha' : m.body}';
                   final scheme = Theme.of(context).colorScheme;
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: EdgeInsets.zero,
                     child: Material(
-                      color: c.id == selectedId ? scheme.surfaceContainerHighest : Colors.transparent,
-                      shape: smooth(12),
+                      color: c.id == selectedId ? scheme.surfaceContainerHighest : Tone.of(context).card,
+                      shape: RoundedSuperellipseBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: c.id == selectedId ? scheme.outline : scheme.outlineVariant),
+                      ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => context.go('/chat/${c.id}'),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
                           child: Row(
                             children: [
                               Container(
