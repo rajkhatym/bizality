@@ -355,7 +355,7 @@ class NoteCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
     this.color,
-    this.radius = 10,
+    this.radius = 16,
   });
 
   final Widget child;
@@ -438,7 +438,7 @@ class _NoteButtonState extends State<NoteButton> {
           height: widget.height,
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             border: widget.filled && enabled ? null : Border.all(color: t.line),
             boxShadow: widget.filled && enabled
                 ? const [BoxShadow(color: Color(0x1F000000), blurRadius: 6, offset: Offset(0, 2))]
@@ -449,7 +449,7 @@ class _NoteButtonState extends State<NoteButton> {
             child: InkWell(
               onTap: widget.onPressed,
               onHighlightChanged: (v) => setState(() => _down = v),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               hoverColor: (widget.filled ? t.bg : t.ink).withValues(alpha: 0.06),
               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: content),
             ),

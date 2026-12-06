@@ -118,7 +118,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             preload: true,
-            routes: [GoRoute(path: '/team', builder: (_, _) => const TeamPage())],
+            routes: [
+              GoRoute(
+                path: '/team',
+                builder: (_, _) => const PanelIfWide(child: TeamPage()),
+              ),
+            ],
           ),
         ],
       ),

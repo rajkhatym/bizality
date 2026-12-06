@@ -26,14 +26,20 @@ class SplitView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= splitBreakpoint;
-    if (!wide) return SplitScope(split: false, child: detail);
+    if (!wide) return PanelIfWide(child: SplitScope(split: false, child: detail));
+    // Paneli mbili zenye kona za mviringo, zikiwa na nafasi ndogo katikati.
     return Row(
       children: [
-        SizedBox(width: listWidth, child: list),
-        const VerticalDivider(width: 1),
+        SizedBox(
+          width: listWidth,
+          child: Panel(child: list),
+        ),
+        const SizedBox(width: 8),
         // Hero za orodha hazirukii kidirisha cha kulia.
         Expanded(
-          child: HeroMode(enabled: false, child: SplitScope(split: true, child: detail)),
+          child: Panel(
+            child: HeroMode(enabled: false, child: SplitScope(split: true, child: detail)),
+          ),
         ),
       ],
     );
@@ -71,4 +77,45 @@ class EmptyPane extends StatelessWidget {
 int? selectedIdFrom(Uri uri) {
   final s = uri.pathSegments;
   return s.length >= 2 ? int.tryParse(s[1]) : null;
+}
+
+/// Paneli: kadi nyeupe yenye kona za mviringo laini (superellipse) na mstari hafifu,
+/// inayoelea juu ya mandhari ya pembeni kwenye skrini pana.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.child});
+  final Widget child;
+
+  static const radius = 16.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: BorderSide(color: scheme.outlineVariant),
+    );
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(radius))),
+        shadows: [BoxShadow(color: Color(0x0A000000), blurRadius: 12, offset: Offset(0, 2))],
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(radius),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: shape),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Ukurasa usio na orodha (mfano Timu): paneli moja kwenye skrini pana.
+class PanelIfWide extends StatelessWidget {
+  const PanelIfWide({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width >= 800 ? Panel(child: child) : child;
 }

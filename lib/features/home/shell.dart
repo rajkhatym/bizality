@@ -83,6 +83,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final wide = MediaQuery.sizeOf(context).width >= 800;
     if (wide) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
         body: Row(
           children: [
             NavigationRail(
@@ -123,8 +124,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 ),
               ],
             ),
-            const VerticalDivider(width: 1),
-            Expanded(child: shell),
+            // Kurasa zinakaa ndani ya paneli zenye kona za mviringo juu ya mandhari ya pembeni.
+            Expanded(
+              child: Padding(padding: const EdgeInsets.fromLTRB(0, 8, 8, 8), child: shell),
+            ),
           ],
         ),
       );

@@ -204,7 +204,7 @@ class _Summary extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(color: line),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,54 +275,59 @@ class _OrderList extends ConsumerWidget {
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
-        return Material(
-          color: o.id == selectedId ? theme.colorScheme.surfaceContainerHighest : Colors.transparent,
-          child: InkWell(
-            onTap: () => context.go('/orders/${o.id}'),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          o.customerName,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Material(
+            color: o.id == selectedId ? theme.colorScheme.surfaceContainerHighest : Colors.transparent,
+            shape: smooth(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => context.go('/orders/${o.id}'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            o.customerName,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(tsh(o.amount), style: display.copyWith(fontSize: 16, letterSpacing: -0.2)),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    [o.items, o.destination].where((s) => s.isNotEmpty).join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: muted),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      // Chip inaruka hadi ukurasa wa order (view transition).
-                      Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
-                          overflow: TextOverflow.ellipsis,
-                          style: small,
+                        const SizedBox(width: 12),
+                        Text(tsh(o.amount), style: display.copyWith(fontSize: 16, letterSpacing: -0.2)),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      [o.items, o.destination].where((s) => s.isNotEmpty).join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: muted),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        // Chip inaruka hadi ukurasa wa order (view transition).
+                        Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
+                            overflow: TextOverflow.ellipsis,
+                            style: small,
+                          ),
                         ),
-                      ),
-                      if (o.smsStatus != null) SmsChip(o.smsStatus!),
-                    ],
-                  ),
-                ],
+                        if (o.smsStatus != null) SmsChip(o.smsStatus!),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

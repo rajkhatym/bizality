@@ -128,7 +128,7 @@ ThemeData buildTheme(Brightness b) {
         labelSmall: base.textTheme.labelSmall?.copyWith(letterSpacing: 0.1),
       );
   final button = ButtonStyle(
-    shape: WidgetStatePropertyAll(_r(6)),
+    shape: WidgetStatePropertyAll(_r(10)),
     elevation: const WidgetStatePropertyAll(0),
     minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
     textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: sans, fontWeight: FontWeight.w500, fontSize: 14.5)),
@@ -173,14 +173,14 @@ ThemeData buildTheme(Brightness b) {
       filled: true,
       fillColor: t.side,
       hintStyle: TextStyle(color: t.faint),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: hairline),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: hairline),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: hairline),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: hairline),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(color: t.muted),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide(color: t.redPen),
       ),
     ),
@@ -188,7 +188,7 @@ ThemeData buildTheme(Brightness b) {
       color: t.card,
       elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: _r(8, hairline),
+      shape: _r(14, hairline),
     ),
     filledButtonTheme: FilledButtonThemeData(style: button),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -196,28 +196,28 @@ ThemeData buildTheme(Brightness b) {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(style: button),
     textButtonTheme: TextButtonThemeData(
-      style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(t.muted), shape: WidgetStatePropertyAll(_r(6))),
+      style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(t.muted), shape: WidgetStatePropertyAll(_r(10))),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: ButtonStyle(shape: WidgetStatePropertyAll(_r(6)), foregroundColor: WidgetStatePropertyAll(t.muted)),
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_r(10)), foregroundColor: WidgetStatePropertyAll(t.muted)),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         side: WidgetStatePropertyAll(hairline),
-        shape: WidgetStatePropertyAll(_r(6)),
+        shape: WidgetStatePropertyAll(_r(10)),
         backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.hover : t.bg),
       ),
     ),
-    chipTheme: ChipThemeData(shape: _r(4), side: BorderSide.none, backgroundColor: t.hover),
+    chipTheme: ChipThemeData(shape: _r(8), side: BorderSide.none, backgroundColor: t.hover),
     dialogTheme: DialogThemeData(
       backgroundColor: t.card,
       elevation: 8,
       shadowColor: Colors.black26,
-      shape: _r(10, hairline),
+      shape: _r(18, hairline),
       titleTextStyle: TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w600, color: t.ink),
     ),
     snackBarTheme: SnackBarThemeData(
-      shape: _r(6),
+      shape: _r(12),
       behavior: SnackBarBehavior.floating,
       elevation: 2,
       backgroundColor: t.ink,
@@ -230,13 +230,13 @@ ThemeData buildTheme(Brightness b) {
       shadowColor: Colors.black26,
       showDragHandle: true, // shika na uvute chini kufunga
       dragHandleColor: t.line,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: t.card,
       elevation: 6,
       shadowColor: Colors.black26,
-      shape: _r(8, hairline),
+      shape: _r(14, hairline),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: t.bg,
@@ -244,7 +244,7 @@ ThemeData buildTheme(Brightness b) {
       elevation: 0,
       height: 64,
       indicatorColor: t.hover,
-      indicatorShape: _r(6),
+      indicatorShape: _r(10),
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(color: s.contains(WidgetState.selected) ? t.ink : t.faint),
       ),
@@ -260,7 +260,7 @@ ThemeData buildTheme(Brightness b) {
       backgroundColor: t.side,
       elevation: 0,
       indicatorColor: t.hover,
-      indicatorShape: _r(6),
+      indicatorShape: _r(10),
       selectedIconTheme: IconThemeData(color: t.ink),
       unselectedIconTheme: IconThemeData(color: t.faint),
       selectedLabelTextStyle: TextStyle(fontSize: 12, color: t.ink, fontWeight: FontWeight.w600),
@@ -280,7 +280,7 @@ ThemeData buildTheme(Brightness b) {
     badgeTheme: BadgeThemeData(backgroundColor: t.redPen, textColor: Colors.white),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: t.ink),
     tooltipTheme: TooltipThemeData(
-      decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(8)),
       textStyle: TextStyle(color: t.bg, fontFamily: sans, fontSize: 12),
     ),
   );

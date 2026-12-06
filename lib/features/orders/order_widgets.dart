@@ -30,7 +30,7 @@ class StatusChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
           color: c.withValues(alpha: dark ? 0.18 : 0.11),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: AnimatedSize(
           duration: const Duration(milliseconds: 250),
