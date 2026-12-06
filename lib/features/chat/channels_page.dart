@@ -12,7 +12,10 @@ import '../common.dart';
 import '../home/command_menu.dart';
 
 class ChannelsPage extends ConsumerWidget {
-  const ChannelsPage({super.key});
+  const ChannelsPage({super.key, this.selectedId});
+
+  /// Channel iliyo wazi kwenye kidirisha cha kulia (skrini pana).
+  final int? selectedId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,67 +56,72 @@ class ChannelsPage extends ConsumerWidget {
                       ? (c.description.isEmpty ? 'Hakuna ujumbe bado' : c.description)
                       : '$who: ${m.body.isEmpty ? '📷 Picha' : m.body}';
                   final scheme = Theme.of(context).colorScheme;
-                  return InkWell(
-                    onTap: () => context.go('/chat/${c.id}'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '#',
-                                style: TextStyle(
-                                  fontFamily: serif,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
-                                  color: scheme.onSurfaceVariant,
+                  return Material(
+                    color: c.id == selectedId ? scheme.surfaceContainerHighest : Colors.transparent,
+                    child: InkWell(
+                      onTap: () => context.go('/chat/${c.id}'),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '#',
+                                  style: TextStyle(
+                                    fontFamily: serif,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        c.name,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontFamily: serif,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          c.name,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontFamily: serif,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    if (m != null)
-                                      Text(
-                                        dayLabel(m.createdAt) == 'Leo' ? timeOnly(m.createdAt) : dayLabel(m.createdAt),
-                                        style: Theme.of(context).textTheme.bodySmall?.merge(tabular),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  preview,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: scheme.onSurfaceVariant),
-                                ),
-                              ],
+                                      if (m != null)
+                                        Text(
+                                          dayLabel(m.createdAt) == 'Leo'
+                                              ? timeOnly(m.createdAt)
+                                              : dayLabel(m.createdAt),
+                                          style: Theme.of(context).textTheme.bodySmall?.merge(tabular),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    preview,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: scheme.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   );

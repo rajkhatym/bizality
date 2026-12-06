@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +10,7 @@ import 'features/auth/login_page.dart';
 import 'features/chat/channel_page.dart';
 import 'features/chat/channels_page.dart';
 import 'features/home/shell.dart';
+import 'features/home/split_view.dart';
 import 'features/orders/order_detail_page.dart';
 import 'features/orders/order_form_page.dart';
 import 'features/orders/orders_page.dart';
@@ -49,14 +50,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             preload: true,
+            initialLocation: '/chat',
             routes: [
-              GoRoute(
-                path: '/chat',
-                builder: (_, _) => const ChannelsPage(),
+              ShellRoute(
+                builder: (_, s, child) => SplitView(
+                  list: ChannelsPage(selectedId: selectedIdFrom(s.uri)),
+                  detail: child,
+                ),
                 routes: [
                   GoRoute(
-                    path: ':id',
-                    builder: (_, s) => ChannelPage(channelId: int.parse(s.pathParameters['id']!)),
+                    path: '/chat',
+                    builder: (c, _) => SplitScope.of(c)
+                        ? const EmptyPane(
+                            icon: Icons.forum_outlined,
+                            title: 'Chagua channel',
+                            hint: 'Mazungumzo yataonekana hapa',
+                          )
+                        : const ChannelsPage(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (_, s) => ChannelPage(channelId: int.parse(s.pathParameters['id']!)),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -64,19 +80,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             preload: true,
+            initialLocation: '/orders',
             routes: [
-              GoRoute(
-                path: '/orders',
-                builder: (_, _) => const OrdersPage(),
+              ShellRoute(
+                builder: (_, s, child) => SplitView(
+                  listWidth: 420,
+                  list: OrdersPage(selectedId: selectedIdFrom(s.uri)),
+                  detail: child,
+                ),
                 routes: [
-                  GoRoute(path: 'new', builder: (_, _) => const OrderFormPage()),
                   GoRoute(
-                    path: ':id',
-                    builder: (_, s) => OrderDetailPage(orderId: int.parse(s.pathParameters['id']!)),
+                    path: '/orders',
+                    builder: (c, _) => SplitScope.of(c)
+                        ? const EmptyPane(
+                            icon: Icons.local_shipping_outlined,
+                            title: 'Chagua order',
+                            hint: 'Maelezo ya order yataonekana hapa',
+                          )
+                        : const OrdersPage(),
                     routes: [
+                      GoRoute(path: 'new', builder: (_, _) => const OrderFormPage()),
                       GoRoute(
-                        path: 'edit',
-                        builder: (_, s) => OrderFormPage(orderId: int.parse(s.pathParameters['id']!)),
+                        path: ':id',
+                        builder: (_, s) => OrderDetailPage(orderId: int.parse(s.pathParameters['id']!)),
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            builder: (_, s) => OrderFormPage(orderId: int.parse(s.pathParameters['id']!)),
+                          ),
+                        ],
                       ),
                     ],
                   ),

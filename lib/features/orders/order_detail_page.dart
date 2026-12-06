@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../home/split_view.dart';
 import '../../core/format.dart';
 import '../../core/supa.dart';
 import '../../core/theme.dart';
@@ -33,6 +34,7 @@ class OrderDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !SplitScope.of(context),
         title: Text('Order #$orderId'),
         actions: [
           if (o != null && menu.isNotEmpty)
@@ -120,19 +122,25 @@ class _Info extends StatelessWidget {
     final o = order;
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    Widget fact(IconData i, String value, {String? hint}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    final faint = Theme.of(context).colorScheme.outline;
+    // Kila taarifa: ikoni nyepesi, lebo ndogo juu, thamani chini.
+    Widget fact(IconData i, String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(i, size: 20, color: muted),
-          const SizedBox(width: 12),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(i, size: 18, color: faint),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText(value, style: t.bodyLarge?.merge(tabularSans)),
-                if (hint != null) Callout(hint, size: 19),
+                Text(label, style: t.bodySmall?.copyWith(color: muted)),
+                const SizedBox(height: 1),
+                SelectableText(value, style: t.bodyLarge?.merge(tabularSans).copyWith(fontSize: 15.5)),
               ],
             ),
           ),
@@ -155,7 +163,7 @@ class _Info extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(o.customerName, style: t.headlineSmall?.copyWith(fontSize: 28))),
+                    Expanded(child: Text(o.customerName, style: t.headlineSmall?.copyWith(fontSize: 24))),
                     const SizedBox(width: 8),
                     Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
                   ],
@@ -166,17 +174,18 @@ class _Info extends StatelessWidget {
                   style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
                 ),
                 const SizedBox(height: 14),
-                Text(tsh(o.amount), style: t.headlineMedium?.merge(display).copyWith(fontSize: 30)),
+                Text(tsh(o.amount), style: t.headlineMedium?.merge(display).copyWith(fontSize: 28)),
                 const SizedBox(height: 10),
                 const NoteRule(),
                 const SizedBox(height: 6),
-                fact(Icons.inventory_2, o.items),
-                fact(Icons.phone, o.customerPhone),
+                fact(Icons.inventory_2_outlined, 'Bidhaa', o.items),
+                fact(Icons.phone_outlined, 'Simu ya mteja', o.customerPhone),
                 fact(
-                  o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.place,
+                  o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus_outlined : Icons.place_outlined,
+                  o.deliveryType == DeliveryType.mkoani ? 'Inakwenda' : 'Mahali',
                   o.destination.isEmpty ? '-' : o.destination,
                 ),
-                if (worker != null) fact(Icons.badge, worker.displayName, hint: 'Anaishughulikia'),
+                if (worker != null) fact(Icons.badge_outlined, 'Anaishughulikia', worker.displayName),
                 // Maelezo ya admin, pamoja na ikoni ndogo.
                 if (o.notes.isNotEmpty)
                   Padding(
@@ -184,8 +193,8 @@ class _Info extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.edit_note, size: 22, color: Tone.of(context).pen),
-                        const SizedBox(width: 10),
+                        Icon(Icons.sticky_note_2_outlined, size: 18, color: faint),
+                        const SizedBox(width: 14),
                         Expanded(child: Callout(o.notes, size: 22, color: Theme.of(context).colorScheme.onSurface)),
                       ],
                     ),

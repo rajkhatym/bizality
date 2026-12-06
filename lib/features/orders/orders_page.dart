@@ -13,7 +13,10 @@ import '../home/command_menu.dart';
 import 'order_widgets.dart';
 
 class OrdersPage extends ConsumerStatefulWidget {
-  const OrdersPage({super.key});
+  const OrdersPage({super.key, this.selectedId});
+
+  /// Order iliyo wazi kwenye kidirisha cha kulia (skrini pana).
+  final int? selectedId;
 
   @override
   ConsumerState<OrdersPage> createState() => _OrdersPageState();
@@ -117,9 +120,9 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                     Expanded(
                       child: TabBarView(
                         children: [
-                          _OrderList(orders: fresh, empty: 'Hakuna order mpya'),
-                          _OrderList(orders: active, empty: 'Hakuna order inayoendelea'),
-                          _OrderList(orders: done, empty: 'Bado hakuna iliyokamilika'),
+                          _OrderList(orders: fresh, selectedId: widget.selectedId, empty: 'Hakuna order mpya'),
+                          _OrderList(orders: active, selectedId: widget.selectedId, empty: 'Hakuna order inayoendelea'),
+                          _OrderList(orders: done, selectedId: widget.selectedId, empty: 'Bado hakuna iliyokamilika'),
                         ],
                       ),
                     ),
@@ -134,7 +137,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
   }
 }
 
-/// Muhtasari wa leo: namba moja kubwa, nyingine kama mstari mmoja.
+/// Muhtasari wa leo: vigae vitatu vya takwimu.
 class _Summary extends StatelessWidget {
   const _Summary({required this.all});
   final List<Order> all;
@@ -156,43 +159,98 @@ class _Summary extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    // Muhtasari wa leo: tarehe, idadi kubwa ya orders, thamani, na tahadhari
-    // nyekundu SMS zikishindwa.
+    // Muhtasari wa leo: tarehe, kisha vigae vitatu vya takwimu ndani ya fremu moja.
     final date = DateFormat('EEEE, d MMMM', 'sw').format(today);
+    final line = Theme.of(context).colorScheme.outlineVariant;
+    Widget stat(String label, String value) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.bodySmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: display.copyWith(fontSize: 24, letterSpacing: -0.6, color: t.titleLarge?.color),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    Widget divider() => Container(width: 1, height: 44, margin: const EdgeInsets.only(top: 14), color: line);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Callout(date, size: 24),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('${todays.length}', style: t.displaySmall?.merge(display).copyWith(fontSize: 44, height: 1)),
-              const SizedBox(width: 12),
-              Text(
-                'orders leo',
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w500, color: muted),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Text(
+              'Leo, $date',
+              style: t.bodyMedium?.copyWith(color: muted, fontWeight: FontWeight.w500),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: line),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                stat('Orders', '${todays.length}'),
+                divider(),
+                stat('Zimekamilika', '$completed'),
+                divider(),
+                stat('Thamani', tshCompact(value)),
+              ],
+            ),
+          ),
+          if (smsFailed > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, left: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, size: 16, color: Theme.of(context).colorScheme.error),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$smsFailed SMS zimeshindwa kutumwa',
+                    style: t.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '$completed zimekamilika · ${tsh(value)}',
-            style: t.bodyMedium?.merge(tabularSans).copyWith(color: muted),
-          ),
-          if (smsFailed > 0) ...[const SizedBox(height: 4), Callout('$smsFailed SMS zimeshindwa', red: true, size: 21)],
+            ),
         ],
       ),
     );
   }
 }
 
+/// TSh kwa ufupi kwa vigae: 85K, 1.03M.
+String tshCompact(double v) {
+  if (v >= 1e6) return 'TSh ${(v / 1e6).toStringAsFixed(v >= 1e7 ? 1 : 2)}M';
+  if (v >= 1e3) return 'TSh ${(v / 1e3).toStringAsFixed(0)}K';
+  return 'TSh ${v.toStringAsFixed(0)}';
+}
+
 class _OrderList extends ConsumerWidget {
-  const _OrderList({required this.orders, required this.empty});
+  const _OrderList({required this.orders, required this.empty, this.selectedId});
   final List<Order> orders;
+  final int? selectedId;
   final String empty;
 
   @override
@@ -217,52 +275,55 @@ class _OrderList extends ConsumerWidget {
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
-        return InkWell(
-          onTap: () => context.go('/orders/${o.id}'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        o.customerName,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        return Material(
+          color: o.id == selectedId ? theme.colorScheme.surfaceContainerHighest : Colors.transparent,
+          child: InkWell(
+            onTap: () => context.go('/orders/${o.id}'),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          o.customerName,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(tsh(o.amount), style: display.copyWith(fontSize: 16, letterSpacing: -0.2)),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  [o.items, o.destination].where((s) => s.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: muted),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    // Chip inaruka hadi ukurasa wa order (view transition).
-                    Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
-                        overflow: TextOverflow.ellipsis,
-                        style: small,
+                      const SizedBox(width: 12),
+                      Text(tsh(o.amount), style: display.copyWith(fontSize: 16, letterSpacing: -0.2)),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    [o.items, o.destination].where((s) => s.isNotEmpty).join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: muted),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      // Chip inaruka hadi ukurasa wa order (view transition).
+                      Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
+                          overflow: TextOverflow.ellipsis,
+                          style: small,
+                        ),
                       ),
-                    ),
-                    if (o.smsStatus != null) SmsChip(o.smsStatus!),
-                  ],
-                ),
-              ],
+                      if (o.smsStatus != null) SmsChip(o.smsStatus!),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

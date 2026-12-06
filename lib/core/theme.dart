@@ -114,7 +114,18 @@ ThemeData buildTheme(Brightness b) {
         headlineMedium: head(base.textTheme.headlineMedium, 28),
         headlineSmall: head(base.textTheme.headlineSmall, 22),
         titleLarge: head(base.textTheme.titleLarge, 19),
-        titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: t.ink),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: t.ink,
+          letterSpacing: -0.1,
+        ),
+        // Inter haihitaji nafasi ya ziada ya Material kati ya herufi.
+        bodyLarge: base.textTheme.bodyLarge?.copyWith(letterSpacing: -0.1, height: 1.45, color: t.ink),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(letterSpacing: 0, height: 1.45, color: t.ink),
+        bodySmall: base.textTheme.bodySmall?.copyWith(letterSpacing: 0, color: t.muted),
+        labelLarge: base.textTheme.labelLarge?.copyWith(letterSpacing: 0),
+        labelMedium: base.textTheme.labelMedium?.copyWith(letterSpacing: 0),
+        labelSmall: base.textTheme.labelSmall?.copyWith(letterSpacing: 0.1),
       );
   final button = ButtonStyle(
     shape: WidgetStatePropertyAll(_r(6)),

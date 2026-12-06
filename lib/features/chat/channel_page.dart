@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../home/split_view.dart';
 import '../../core/format.dart';
 import '../../core/supa.dart';
 import '../../core/theme.dart';
@@ -105,6 +106,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !SplitScope.of(context),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
