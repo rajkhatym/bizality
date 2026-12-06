@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +12,9 @@ import 'router.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
+  // Edge-to-edge: app inachora nyuma ya status bar na home bar; SafeArea/Scaffold
+  // zinahakikisha maudhui hayafunikwi na notch au home indicator.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   if (demoMode) {
     await Supabase.initialize(url: 'https://demo.supabase.co', publishableKey: 'demo');
     runApp(ProviderScope(overrides: demoOverrides(), child: const OfisiApp()));

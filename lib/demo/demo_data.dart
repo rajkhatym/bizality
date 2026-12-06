@@ -37,6 +37,7 @@ Message _m(int id, String user, String body, int ago, {int? order, String? img, 
       body: body,
       orderId: order ?? Message.findOrderRef(body),
       attachmentPath: img,
+      thumb: img == null ? null : _risitiThumb,
       createdAt: _ago(ago),
     );
 
@@ -74,6 +75,7 @@ Order _o(int id, String name, String phone, String items, double amount, Deliver
       transporter: transporter,
       trackingNo: tracking,
       receiptPath: s == OrderStatus.shipped ? '$id/risiti.png' : null,
+      receiptThumb: s == OrderStatus.shipped ? _risitiThumb : null,
       smsStatus: sms,
       smsError: smsError,
       createdAt: _ago(ago),
@@ -156,5 +158,13 @@ List<Override> demoOverrides() => [
           }).toList())),
       orderEventsProvider.overrideWith((ref, id) => Stream.value(_events(id))),
       orderCommentsProvider.overrideWith((ref, id) => Stream.value(_comments(id))),
-      signedUrlProvider.overrideWith((ref, f) async => 'demo/risiti.png'),
+      // Kuchelewa kidogo ili picha ndogo ya blur ionekane kama mtandaoni.
+      signedUrlProvider.overrideWith((ref, f) async {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        return 'demo/risiti.png';
+      }),
     ];
+
+/// Picha ndogo (24px) ya risiti ya mfano, kwa blur placeholder.
+const _risitiThumb =
+    '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSTwNOBs+1WxIGMmE1HJ4GmfCLeRKwOMiFufqa7pf9e3HWoChaZtijcGznA/wrPkRHsYHF/wDCvbr/AKCEH/fs0V3yFiPmXafrmilyRF7GAxADK3HI96iKMzuydVbtj/GrAXBJB601kUZck8c9TVmpJRUSTBnCkrk9MHNFA2rH/9k=';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/supa.dart';
+import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
 import '../../models/profile.dart';
@@ -26,7 +27,7 @@ class TeamPage extends ConsumerWidget {
         ],
       ),
       body: profiles.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(rows: 6),
         error: (e, _) => ErrorView(e),
         data: (map) {
           final people = map.values.toList()
@@ -49,13 +50,14 @@ class TeamPage extends ConsumerWidget {
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text('Wafanyakazi (${people.length})', style: Theme.of(context).textTheme.titleMedium),
+              child: Text('Wafanyakazi (${people.length})',
+                  style: Theme.of(context).textTheme.titleMedium?.merge(tabular)),
             ),
             for (final p in people)
               ListTile(
                 leading: Avatar(name: p.displayName),
                 title: Text(p.displayName),
-                subtitle: Text(p.phone ?? ''),
+                subtitle: Text(p.phone ?? '', style: tabular),
                 trailing: me?.isAdmin == true && p.id != me!.id
                     ? DropdownButton<Role>(
                         value: p.role,
@@ -86,9 +88,18 @@ class TeamPage extends ConsumerWidget {
       builder: (c) => AlertDialog(
         title: const Text('Wasifu wangu'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Jina')),
+          TextField(
+            controller: name,
+            autofillHints: const [AutofillHints.name],
+            decoration: const InputDecoration(labelText: 'Jina'),
+          ),
           const SizedBox(height: 12),
-          TextField(controller: phone, decoration: const InputDecoration(labelText: 'Simu')),
+          TextField(
+            controller: phone,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            decoration: const InputDecoration(labelText: 'Simu'),
+          ),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Ghairi')),

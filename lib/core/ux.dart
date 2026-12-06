@@ -1,0 +1,312 @@
+// Vifaa vidogo vya UX vinavyotumika kote kwenye app.
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
+
+// ---------------------------------------------------------------------------
+// Namba za upana sawa (tabular): bei, saa na hesabu hazitikisiki zikibadilika.
+// ---------------------------------------------------------------------------
+const tabular = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+
+// ---------------------------------------------------------------------------
+// Kona laini za mfululizo (superellipse, kama iOS) badala ya robo-duara.
+// ---------------------------------------------------------------------------
+OutlinedBorder smooth(double radius) =>
+    RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(radius));
+
+ShapeDecoration smoothBox({
+  required Color color,
+  required BorderRadiusGeometry radius,
+  List<BoxShadow>? shadows,
+}) =>
+    ShapeDecoration(
+      color: color,
+      shape: RoundedSuperellipseBorder(borderRadius: radius),
+      shadows: shadows,
+    );
+
+// ---------------------------------------------------------------------------
+// Idempotency: kitambulisho cha mteja (UUID v4) kwa kila kitu kinachoundwa.
+// Database inakataa nakala ya pili yenye client_id ileile, kwa hiyo kubonyeza
+// mara mbili hakuundi order au ujumbe mara mbili.
+// ---------------------------------------------------------------------------
+final _rng = Random.secure();
+
+String newClientId() {
+  final b = List<int>.generate(16, (_) => _rng.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
+      '${h.substring(16, 20)}-${h.substring(20)}';
+}
+
+// ---------------------------------------------------------------------------
+// Picha ndogo sana (upana 24px) ya kuonyesha kwa blur wakati picha kubwa inapakia.
+// Inahifadhiwa kama base64 kwenye database (~1 KB).
+// ---------------------------------------------------------------------------
+String? tinyThumb(Uint8List bytes) {
+  try {
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return null;
+    final small = img.copyResize(decoded, width: 24);
+    return base64Encode(img.encodeJpg(small, quality: 60));
+  } catch (_) {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton loaders: umbo la maudhui halisi badala ya spinner.
+// ---------------------------------------------------------------------------
+class Skeleton extends StatefulWidget {
+  const Skeleton({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduce) return widget.child;
+    return FadeTransition(
+      opacity: Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+      child: widget.child,
+    );
+  }
+}
+
+class Bone extends StatelessWidget {
+  const Bone({super.key, this.width, this.height = 12, this.radius = 6, this.circle = false});
+  final double? width;
+  final double height;
+  final double radius;
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.09);
+    return Container(
+      width: circle ? height : width,
+      height: height,
+      decoration: circle
+          ? BoxDecoration(color: c, shape: BoxShape.circle)
+          : smoothBox(color: c, radius: BorderRadius.circular(radius)),
+    );
+  }
+}
+
+/// Orodha ya mistari ya skeleton (kwa channels, timu, n.k.).
+class SkeletonList extends StatelessWidget {
+  const SkeletonList({super.key, this.rows = 6, this.leading = 44, this.square = false});
+  final int rows;
+  final double leading;
+  final bool square;
+
+  static const _widths = [0.62, 0.45, 0.7, 0.52, 0.66, 0.4, 0.58];
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: rows,
+        itemBuilder: (_, i) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(children: [
+            square ? Bone(width: leading, height: leading, radius: 14) : Bone(height: leading, circle: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Bone(width: c.maxWidth * 0.35, height: 14),
+                  const SizedBox(height: 8),
+                  Bone(width: c.maxWidth * _widths[i % _widths.length], height: 11),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton ya kadi za orders.
+class SkeletonCards extends StatelessWidget {
+  const SkeletonCards({super.key, this.count = 4});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = Theme.of(context).colorScheme.surfaceContainerLow;
+    return Skeleton(
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: count,
+        itemBuilder: (_, i) => Container(
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.all(14),
+          decoration: smoothBox(color: card, radius: BorderRadius.circular(16)),
+          child: LayoutBuilder(
+            builder: (_, c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Bone(width: c.maxWidth * (i.isEven ? 0.45 : 0.38), height: 16),
+                const Spacer(),
+                const Bone(width: 56, height: 20, radius: 10),
+              ]),
+              const SizedBox(height: 8),
+              Bone(width: c.maxWidth * 0.6, height: 12),
+              const SizedBox(height: 14),
+              Row(children: [
+                Bone(width: c.maxWidth * 0.5, height: 12),
+                const Spacer(),
+                const Bone(width: 72, height: 14),
+              ]),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Skeleton ya jumbe za chat (viputo kushoto na kulia).
+class SkeletonBubbles extends StatelessWidget {
+  const SkeletonBubbles({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final other = dark ? const Color(0xFF2A2433) : Colors.white;
+    final mine = dark ? const Color(0xFF4A2E57) : const Color(0xFFE3CDEB);
+    const sizes = [(false, 220.0, 48.0), (false, 160.0, 40.0), (true, 200.0, 40.0), (false, 260.0, 64.0), (true, 140.0, 40.0)];
+    return Skeleton(
+      child: ListView(
+        reverse: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        children: [
+          for (final (isMine, w, h) in sizes)
+            Align(
+              alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                width: w,
+                height: h,
+                margin: EdgeInsets.fromLTRB(isMine ? 48 : 44, 4, isMine ? 10 : 48, 4),
+                decoration: smoothBox(color: isMine ? mine : other, radius: BorderRadius.circular(12)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Vichwa vilivyosawazishwa: mistari ya urefu unaokaribiana, bila neno moja
+// likibaki peke yake kwenye mstari wa mwisho (kama CSS text-wrap: balance).
+// ---------------------------------------------------------------------------
+class BalancedText extends StatelessWidget {
+  const BalancedText(this.text, {super.key, this.style, this.textAlign = TextAlign.start, this.maxLines});
+  final String text;
+  final TextStyle? style;
+  final TextAlign textAlign;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final effective = DefaultTextStyle.of(context).style.merge(style);
+    final scaler = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    return LayoutBuilder(builder: (context, c) {
+      final max = c.maxWidth;
+      if (!max.isFinite) return Text(text, style: style, textAlign: textAlign, maxLines: maxLines);
+      int lines(double w) {
+        final tp = TextPainter(
+          text: TextSpan(text: text, style: effective),
+          textDirection: dir,
+          textScaler: scaler,
+        )..layout(maxWidth: w);
+        final n = tp.computeLineMetrics().length;
+        tp.dispose();
+        return n;
+      }
+
+      final target = lines(max);
+      var width = max;
+      if (target > 1) {
+        // Upana mdogo kabisa unaoweka idadi ileile ya mistari.
+        var lo = max / target, hi = max;
+        for (var i = 0; i < 12; i++) {
+          final mid = (lo + hi) / 2;
+          if (lines(mid) > target) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        width = hi.ceilToDouble();
+      }
+      final align = switch (textAlign) {
+        TextAlign.center => Alignment.topCenter,
+        TextAlign.end || TextAlign.right => Alignment.topRight,
+        _ => Alignment.topLeft,
+      };
+      return Align(
+        alignment: align,
+        widthFactor: 1,
+        child: SizedBox(
+          width: width,
+          child: Text(text, style: style, textAlign: textAlign, maxLines: maxLines),
+        ),
+      );
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Undo toast badala ya "Una uhakika?": kitendo kinasubiri sekunde 5, na
+// kinaweza kurudishwa. Kisipotenduliwa, [commit] inaitwa.
+// ---------------------------------------------------------------------------
+Future<void> undoable(
+  BuildContext context, {
+  required String message,
+  required Future<void> Function() commit,
+  VoidCallback? onUndo,
+  Duration wait = const Duration(seconds: 5),
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  var undone = false;
+  final controller = messenger.showSnackBar(SnackBar(
+    content: Text(message),
+    duration: wait,
+    behavior: SnackBarBehavior.floating,
+    persist: false,
+    action: SnackBarAction(
+      label: 'Tendua',
+      onPressed: () {
+        undone = true;
+        onUndo?.call();
+      },
+    ),
+  ));
+  await controller.closed;
+  if (!undone) await commit();
+}

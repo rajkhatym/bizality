@@ -21,6 +21,9 @@ class Message {
     this.attachmentPath,
     this.orderId,
     required this.createdAt,
+    this.clientId,
+    this.thumb,
+    this.pending = false,
   });
 
   final int id;
@@ -30,6 +33,13 @@ class Message {
   final String? attachmentPath;
   final int? orderId;
   final DateTime createdAt;
+  final String? clientId;
+
+  /// Picha ndogo (base64) ya kiambatisho, kwa blur wakati picha inapakia.
+  final String? thumb;
+
+  /// Bado inatumwa (optimistic): imeonyeshwa kabla seva haijajibu.
+  final bool pending;
 
   factory Message.fromMap(Map<String, dynamic> m) => Message(
         id: m['id'] as int,
@@ -39,6 +49,8 @@ class Message {
         attachmentPath: m['attachment_path'] as String?,
         orderId: m['order_id'] as int?,
         createdAt: DateTime.parse(m['created_at'] as String),
+        clientId: m['client_id'] as String?,
+        thumb: m['attachment_thumb'] as String?,
       );
 
   /// Namba ya order ya kwanza iliyotajwa kama "#123" kwenye ujumbe.

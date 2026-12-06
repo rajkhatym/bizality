@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../models/order.dart';
 import '../../models/profile.dart';
 import '../common.dart';
+import '../home/command_menu.dart';
 import 'order_widgets.dart';
 
 class OrdersPage extends ConsumerStatefulWidget {
@@ -34,7 +36,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(myProfileProvider);
-    final orders = ref.watch(ordersProvider);
+    final orders = ref.watch(visibleOrdersProvider);
     final role = me?.role ?? Role.staff;
 
     final all = orders.value ?? const <Order>[];
@@ -51,13 +53,20 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Orders'),
+          actions: [
+            IconButton(
+              tooltip: 'Tafuta (${shortcutLabel('K')})',
+              icon: const Icon(Icons.search),
+              onPressed: () => openCommandMenu(context),
+            ),
+          ],
           bottom: TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
             tabs: [
-              Tab(text: label('Mpya', fresh.length)),
-              Tab(text: label('Zinaendelea', active.length)),
+              Tab(child: Text(label('Mpya', fresh.length), style: tabular)),
+              Tab(child: Text(label('Zinaendelea', active.length), style: tabular)),
               const Tab(text: 'Zimekamilika'),
             ],
           ),
@@ -70,7 +79,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
               )
             : null,
         body: orders.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const SkeletonCards(),
           error: (e, _) => ErrorView(e),
           data: (_) {
             return Column(children: [
@@ -143,7 +152,8 @@ class _Summary extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('${todays.length}', style: t.displaySmall?.copyWith(fontWeight: FontWeight.w700, height: 1)),
+        Text('${todays.length}',
+            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w700, height: 1)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -158,7 +168,7 @@ class _Summary extends StatelessWidget {
                     style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
                   ),
               ]),
-              style: t.bodySmall?.copyWith(color: muted),
+              style: t.bodySmall?.merge(tabular).copyWith(color: muted),
             ),
           ]),
         ),
@@ -174,7 +184,9 @@ class _OrderList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (orders.isEmpty) return Center(child: Text(empty));
+    if (orders.isEmpty) {
+      return Center(child: Padding(padding: const EdgeInsets.all(32), child: BalancedText(empty, textAlign: TextAlign.center)));
+    }
     final profiles = ref.watch(profilesProvider).value ?? const <String, Profile>{};
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 88),
@@ -183,7 +195,7 @@ class _OrderList extends ConsumerWidget {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
         final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-        final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: muted);
+        final small = Theme.of(context).textTheme.bodySmall?.merge(tabular).copyWith(color: muted);
         return Card(
           elevation: 0,
           color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -200,7 +212,8 @@ class _OrderList extends ConsumerWidget {
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ),
                   const SizedBox(width: 8),
-                  StatusChip(o.status),
+                  // Chip inaruka hadi ukurasa wa order (view transition).
+                  Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
                 ]),
                 const SizedBox(height: 2),
                 Text(o.items, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: muted)),
@@ -211,7 +224,7 @@ class _OrderList extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(child: Text(o.destination, overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: 8),
-                  Text(tsh(o.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(tsh(o.amount), style: tabular.copyWith(fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [

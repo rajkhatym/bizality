@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/supa.dart';
+import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
 import '../common.dart';
+import '../home/command_menu.dart';
 
 class ChannelsPage extends ConsumerWidget {
   const ChannelsPage({super.key});
@@ -18,7 +20,13 @@ class ChannelsPage extends ConsumerWidget {
     final last = ref.watch(lastMessagesProvider).value ?? const {};
     final profiles = ref.watch(profilesProvider).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat')),
+      appBar: AppBar(title: const Text('Chat'), actions: [
+        IconButton(
+          tooltip: 'Tafuta (${shortcutLabel('K')})',
+          icon: const Icon(Icons.search),
+          onPressed: () => openCommandMenu(context),
+        ),
+      ]),
       floatingActionButton: me?.isAdmin == true
           ? FloatingActionButton.extended(
               onPressed: () => _createChannel(context),
@@ -27,7 +35,7 @@ class ChannelsPage extends ConsumerWidget {
             )
           : null,
       body: channels.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(rows: 4, leading: 48, square: true),
         error: (e, _) => ErrorView(e),
         data: (list) => list.isEmpty
             ? const Center(child: Text('Hakuna channel bado'))
@@ -53,10 +61,7 @@ class ChannelsPage extends ConsumerWidget {
                         Container(
                           width: 48,
                           height: 48,
-                          decoration: BoxDecoration(
-                            color: scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
+                          decoration: smoothBox(color: scheme.primaryContainer, radius: BorderRadius.circular(14)),
                           child: Icon(Icons.tag, color: scheme.onPrimaryContainer),
                         ),
                         const SizedBox(width: 12),
@@ -71,7 +76,7 @@ class ChannelsPage extends ConsumerWidget {
                               if (m != null)
                                 Text(
                                   dayLabel(m.createdAt) == 'Leo' ? timeOnly(m.createdAt) : dayLabel(m.createdAt),
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                  style: Theme.of(context).textTheme.bodySmall?.merge(tabular),
                                 ),
                             ]),
                             const SizedBox(height: 3),

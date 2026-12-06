@@ -19,6 +19,8 @@ dependencies:
   supabase_flutter: ^2.18.3
   intl: ^0.20.3
   image_picker: ^1.2.4
+  shared_preferences: ^2.5.6
+  image: ^4.13.1
   
   # Firebase (commented out - enable when needed)
   # firebase_core: ^3.8.1

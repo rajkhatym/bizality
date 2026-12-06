@@ -47,6 +47,19 @@ Deno.serve(async (req) => {
     return json({ error: "Order bado haijatumwa (hakuna risiti)" }, 409);
   }
 
+  // Idempotency: "chukua" order kwa hali ya "sending" kwa hatua moja ya atomiki.
+  // Ombi la pili (double tap, retry) haliwezi kuchukua, kwa hiyo SMS
+  // haitumwi (wala kulipiwa) mara mbili.
+  if (order.sms_status === "sent") return json({ ok: true, already_sent: true });
+  const { data: claimed } = await admin.from("orders")
+    .update({ sms_status: "sending" })
+    .eq("id", orderId)
+    .in("sms_status", ["pending", "failed"])
+    .select("id");
+  if (!claimed || claimed.length === 0) {
+    return json({ error: "SMS ya order hii inatumwa tayari" }, 409);
+  }
+
   const base = Deno.env.get("RECEIPT_LINK_BASE") ?? `${url}/functions/v1/receipt`;
   const link = `${base}?t=${order.receipt_token}`;
 

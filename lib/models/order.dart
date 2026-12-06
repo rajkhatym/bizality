@@ -30,6 +30,7 @@ enum OrderStatus {
 
 enum SmsStatus {
   pending('pending', 'SMS inasubiri'),
+  sending('sending', 'SMS inatumwa'),
   sent('sent', 'SMS imetumwa'),
   failed('failed', 'SMS imeshindwa');
 
@@ -64,6 +65,7 @@ class Order {
     this.smsError,
     required this.createdAt,
     required this.updatedAt,
+    this.receiptThumb,
   });
 
   final int id;
@@ -85,6 +87,31 @@ class Order {
   final String? smsError;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? receiptThumb;
+
+  /// Nakala yenye hali mpya (kwa optimistic updates).
+  Order withStatus(OrderStatus s, {String? assignedTo}) => Order(
+        id: id,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        items: items,
+        amount: amount,
+        deliveryType: deliveryType,
+        region: region,
+        address: address,
+        notes: notes,
+        status: s,
+        assignedTo: assignedTo ?? this.assignedTo,
+        createdBy: createdBy,
+        transporter: transporter,
+        trackingNo: trackingNo,
+        receiptPath: receiptPath,
+        smsStatus: smsStatus,
+        smsError: smsError,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        receiptThumb: receiptThumb,
+      );
 
   String get destination => deliveryType == DeliveryType.mkoani
       ? [region, address].where((s) => s != null && s.isNotEmpty).join(', ')
@@ -110,6 +137,7 @@ class Order {
         smsError: m['sms_error'] as String?,
         createdAt: DateTime.parse(m['created_at'] as String),
         updatedAt: DateTime.parse(m['updated_at'] as String),
+        receiptThumb: m['receipt_thumb'] as String?,
       );
 
   /// Sheria hizi zinalingana na functions za database (accept_order, mark_shipped ...).
@@ -132,7 +160,8 @@ class Order {
     }
     if ((isAdmin || role == Role.shipping) &&
         status == OrderStatus.shipped &&
-        smsStatus != SmsStatus.sent) {
+        smsStatus != SmsStatus.sent &&
+        smsStatus != SmsStatus.sending) {
       actions.add(OrderAction.sendSms);
     }
     if (isAdmin && !status.isDone) {
@@ -163,17 +192,27 @@ class OrderEvent {
 }
 
 class OrderComment {
-  const OrderComment({required this.id, required this.userId, required this.body, required this.createdAt});
+  const OrderComment({
+    required this.id,
+    required this.userId,
+    required this.body,
+    required this.createdAt,
+    this.clientId,
+    this.pending = false,
+  });
 
   final int id;
   final String userId;
   final String body;
   final DateTime createdAt;
+  final String? clientId;
+  final bool pending;
 
   factory OrderComment.fromMap(Map<String, dynamic> m) => OrderComment(
         id: m['id'] as int,
         userId: m['user_id'] as String,
         body: m['body'] as String,
         createdAt: DateTime.parse(m['created_at'] as String),
+        clientId: m['client_id'] as String?,
       );
 }

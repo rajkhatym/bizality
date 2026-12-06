@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/supa.dart';
+import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
 import '../../models/order.dart';
 import '../common.dart';
+import '../home/command_menu.dart';
 import 'regions.dart';
 
 /// Admin anapost order mpya au anahariri iliyopo.
@@ -31,6 +34,10 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
   bool _busy = false;
   bool _loaded = false;
 
+  /// Kitambulisho kimoja kwa form hii: "Post order" ikibonyezwa mara mbili,
+  /// au ikijaribiwa tena baada ya mtandao kukatika, order inaundwa mara moja tu.
+  final _clientId = newClientId();
+
   @override
   void dispose() {
     for (final c in [_name, _phone, _items, _amount, _address, _notes]) {
@@ -52,7 +59,7 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (_busy || !_form.currentState!.validate()) return;
     setState(() => _busy = true);
     final data = {
       'customer_name': _name.text.trim(),
@@ -66,7 +73,7 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
     };
     try {
       if (widget.orderId == null) {
-        final id = await Repo.createOrder(data);
+        final id = await Repo.createOrder(data, clientId: _clientId);
         if (mounted) context.go('/orders/$id');
       } else {
         await Repo.updateOrder(widget.orderId!, data);
@@ -84,100 +91,139 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
     if (widget.orderId != null && !_loaded) {
       final existing = ref.watch(orderProvider(widget.orderId!)).value;
       if (existing == null) {
-        return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+        return Scaffold(appBar: AppBar(), body: const SkeletonCards(count: 3));
       }
       _fill(existing);
     }
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.orderId == null ? 'Order mpya' : 'Hariri Order #${widget.orderId}')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Form(
-            key: _form,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              SegmentedButton<DeliveryType>(
-                segments: const [
-                  ButtonSegment(
-                      value: DeliveryType.mjini, icon: Icon(Icons.two_wheeler), label: Text('Mjini (delivery)')),
-                  ButtonSegment(
-                      value: DeliveryType.mkoani, icon: Icon(Icons.directions_bus), label: Text('Mikoani')),
+      // ⌘Enter / Ctrl+Enter = hifadhi, kutoka sehemu yoyote ya form.
+      body: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.enter, meta: true): _save,
+          const SingleActivator(LogicalKeyboardKey.enter, control: true): _save,
+        },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Form(
+              key: _form,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  SegmentedButton<DeliveryType>(
+                    segments: const [
+                      ButtonSegment(
+                        value: DeliveryType.mjini,
+                        icon: Icon(Icons.two_wheeler),
+                        label: Text('Mjini (delivery)'),
+                      ),
+                      ButtonSegment(
+                        value: DeliveryType.mkoani,
+                        icon: Icon(Icons.directions_bus),
+                        label: Text('Mikoani'),
+                      ),
+                    ],
+                    selected: {_type},
+                    onSelectionChanged: (s) => setState(() => _type = s.first),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _name,
+                    decoration: const InputDecoration(labelText: 'Jina la mteja', prefixIcon: Icon(Icons.person)),
+                    validator: _required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    style: tabular,
+                    decoration: const InputDecoration(
+                      labelText: 'Simu ya mteja',
+                      helperText: 'SMS ya risiti itatumwa kwa namba hii',
+                      prefixIcon: Icon(Icons.phone),
+                    ),
+                    validator: (v) {
+                      final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
+                      return digits.length < 9 ? 'Namba ya simu si sahihi' : null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _items,
+                    minLines: 2,
+                    maxLines: 5,
+                    decoration: const InputDecoration(
+                      labelText: 'Bidhaa / mzigo',
+                      hintText: 'Mfano: Viatu 2 (size 42), Mkoba 1',
+                    ),
+                    validator: _required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _amount,
+                    keyboardType: TextInputType.number,
+                    style: tabular,
+                    decoration: const InputDecoration(labelText: 'Kiasi (TSh)', prefixIcon: Icon(Icons.payments)),
+                  ),
+                  const SizedBox(height: 12),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _type != DeliveryType.mkoani
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: DropdownButtonFormField<String>(
+                              initialValue: _region,
+                              decoration: const InputDecoration(labelText: 'Mkoa', prefixIcon: Icon(Icons.map)),
+                              items: [for (final r in tanzaniaRegions) DropdownMenuItem(value: r, child: Text(r))],
+                              onChanged: (v) => setState(() => _region = v),
+                              validator: (v) => v == null ? 'Chagua mkoa' : null,
+                            ),
+                          ),
+                  ),
+                  TextFormField(
+                    controller: _address,
+                    decoration: InputDecoration(
+                      labelText: _type == DeliveryType.mkoani ? 'Kituo / mahali pa kuchukulia' : 'Anwani ya delivery',
+                      prefixIcon: const Icon(Icons.place),
+                    ),
+                    validator: _type == DeliveryType.mjini ? _required : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _notes,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'Maelezo ya ziada (si lazima)'),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _save,
+                    icon: const Icon(Icons.send),
+                    label: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(widget.orderId == null ? 'Post order' : 'Hifadhi'),
+                    ),
+                  ),
+                  if (hasHardwareKeyboard)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          KeyHint(shortcutLabel('Enter')),
+                          const SizedBox(width: 6),
+                          Text('kuhifadhi', style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
                 ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _name,
-                decoration: const InputDecoration(labelText: 'Jina la mteja', prefixIcon: Icon(Icons.person)),
-                validator: _required,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Simu ya mteja',
-                  helperText: 'SMS ya risiti itatumwa kwa namba hii',
-                  prefixIcon: Icon(Icons.phone),
-                ),
-                validator: (v) {
-                  final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                  return digits.length < 9 ? 'Namba ya simu si sahihi' : null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _items,
-                minLines: 2,
-                maxLines: 5,
-                decoration: const InputDecoration(
-                    labelText: 'Bidhaa / mzigo', hintText: 'Mfano: Viatu 2 (size 42), Mkoba 1'),
-                validator: _required,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _amount,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Kiasi (TSh)', prefixIcon: Icon(Icons.payments)),
-              ),
-              const SizedBox(height: 12),
-              if (_type == DeliveryType.mkoani) ...[
-                DropdownButtonFormField<String>(
-                  initialValue: _region,
-                  decoration: const InputDecoration(labelText: 'Mkoa', prefixIcon: Icon(Icons.map)),
-                  items: [for (final r in tanzaniaRegions) DropdownMenuItem(value: r, child: Text(r))],
-                  onChanged: (v) => setState(() => _region = v),
-                  validator: (v) => v == null ? 'Chagua mkoa' : null,
-                ),
-                const SizedBox(height: 12),
-              ],
-              TextFormField(
-                controller: _address,
-                decoration: InputDecoration(
-                  labelText: _type == DeliveryType.mkoani ? 'Kituo / mahali pa kuchukulia' : 'Anwani ya delivery',
-                  prefixIcon: const Icon(Icons.place),
-                ),
-                validator: _type == DeliveryType.mjini ? _required : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _notes,
-                minLines: 1,
-                maxLines: 4,
-                decoration: const InputDecoration(labelText: 'Maelezo ya ziada (si lazima)'),
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _busy ? null : _save,
-                icon: const Icon(Icons.send),
-                label: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(widget.orderId == null ? 'Post order' : 'Hifadhi'),
-                ),
-              ),
-            ]),
+            ),
           ),
         ),
       ),
