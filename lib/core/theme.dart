@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 const brand = Color(0xFF4A154B); // zambarau ya Bizality: wino wa kalamu, kwa uangalifu
 
-const serif = 'Newsreader'; // vichwa na namba: serif ya kawaida ya kitabu
-const sans = 'Inter'; // maandishi ya kawaida, safi kama Notion
+const serif = 'Instrument Serif'; // vichwa na namba kubwa: serif nyembamba, maridadi
+const sans = 'Geist'; // maandishi ya kawaida: sans tulivu, minimal
 const hand = 'Caveat'; // mwandiko wa kalamu: kuangazia taarifa maalum
 
 /// Mtindo wa "warm editorial": ukurasa safi wa daftari, weusi juu ya weupe
@@ -100,15 +100,15 @@ ThemeData buildTheme(Brightness b) {
   );
 
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: b, fontFamily: sans);
-  TextStyle? head(TextStyle? s, double size, [FontWeight w = FontWeight.w500]) =>
-      s?.copyWith(fontFamily: serif, fontSize: size, fontWeight: w, letterSpacing: -0.2, height: 1.15, color: t.ink);
+  TextStyle? head(TextStyle? s, double size, [FontWeight w = FontWeight.w400]) =>
+      s?.copyWith(fontFamily: serif, fontSize: size, fontWeight: w, letterSpacing: 0, height: 1.1, color: t.ink);
   final text = base.textTheme
       .apply(bodyColor: t.ink, displayColor: t.ink, fontFamily: sans)
       .copyWith(
-        displaySmall: head(base.textTheme.displaySmall, 40),
-        headlineMedium: head(base.textTheme.headlineMedium, 32),
-        headlineSmall: head(base.textTheme.headlineSmall, 26),
-        titleLarge: head(base.textTheme.titleLarge, 22),
+        displaySmall: head(base.textTheme.displaySmall, 44),
+        headlineMedium: head(base.textTheme.headlineMedium, 34),
+        headlineSmall: head(base.textTheme.headlineSmall, 28),
+        titleLarge: head(base.textTheme.titleLarge, 24),
         titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: t.ink),
       );
   final button = ButtonStyle(
@@ -136,10 +136,10 @@ ThemeData buildTheme(Brightness b) {
       shape: Border(bottom: hairline),
       titleTextStyle: TextStyle(
         fontFamily: serif,
-        fontSize: 26,
-        fontWeight: FontWeight.w500,
+        fontSize: 30,
+        fontWeight: FontWeight.w400,
         color: t.ink,
-        letterSpacing: -0.3,
+        letterSpacing: 0,
       ),
     ),
     // Mabadiliko ya kurasa: Android = predictive back, iOS = swipe, web/desktop = fade.
@@ -198,7 +198,7 @@ ThemeData buildTheme(Brightness b) {
       elevation: 8,
       shadowColor: Colors.black26,
       shape: _r(10, hairline),
-      titleTextStyle: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w500, color: t.ink),
+      titleTextStyle: TextStyle(fontFamily: serif, fontSize: 26, fontWeight: FontWeight.w400, color: t.ink),
     ),
     snackBarTheme: SnackBarThemeData(
       shape: _r(6),

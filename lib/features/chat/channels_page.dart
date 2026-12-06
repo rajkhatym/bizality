@@ -91,8 +91,8 @@ class ChannelsPage extends ConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontFamily: serif,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w600,
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
                                     ),

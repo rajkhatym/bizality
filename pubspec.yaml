@@ -39,21 +39,19 @@ flutter:
 
   # Roboto ndani ya app, ili maandishi yaonekane hata bila kufikia fonts.gstatic.com.
   fonts:
-    # Mtindo wa "warm editorial" (daftari): serif ya kawaida kwa vichwa na namba,
-    # sans safi kwa maandishi, na mwandiko wa kalamu kwa taarifa za kuangazia.
-    - family: Newsreader
+    # Mtindo wa "warm editorial" (daftari): Instrument Serif kwa vichwa na namba kubwa,
+    # Geist (minimal) kwa maandishi, na mwandiko wa kalamu kwa taarifa za kuangazia.
+    - family: Instrument Serif
       fonts:
-        - asset: assets/fonts/Newsreader-Regular.ttf
-        - asset: assets/fonts/Newsreader-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Newsreader-SemiBold.ttf
-          weight: 600
-    - family: Inter
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
+        - asset: assets/fonts/InstrumentSerif-Italic.ttf
+          style: italic
+    - family: Geist
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/Geist-SemiBold.ttf
           weight: 600
     - family: Caveat
       fonts:

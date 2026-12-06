@@ -173,7 +173,7 @@ class _Summary extends StatelessWidget {
               Marker(
                 child: Text(
                   '${todays.length}',
-                  style: t.displaySmall?.merge(tabular).copyWith(fontSize: 46, height: 1, fontWeight: FontWeight.w500),
+                  style: t.displaySmall?.merge(display).copyWith(fontSize: 56, height: 1),
                 ),
               ),
               const SizedBox(width: 12),
@@ -238,7 +238,7 @@ class _OrderList extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(tsh(o.amount), style: tabular.copyWith(fontSize: 18, fontWeight: FontWeight.w500)),
+                    Text(tsh(o.amount), style: display.copyWith(fontSize: 21)),
                   ],
                 ),
                 const SizedBox(height: 3),

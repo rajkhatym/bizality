@@ -33,7 +33,7 @@ class OrderDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Order #$orderId', style: tabular),
+        title: Text('Order #$orderId'),
         actions: [
           if (o != null && menu.isNotEmpty)
             PopupMenuButton<OrderAction>(
@@ -167,12 +167,7 @@ class _Info extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 // Kiasi kimepigiwa marker, kama ulivyoangazia kwenye daftari.
-                Marker(
-                  child: Text(
-                    tsh(o.amount),
-                    style: t.headlineMedium?.merge(tabular).copyWith(fontSize: 34, fontWeight: FontWeight.w500),
-                  ),
-                ),
+                Marker(child: Text(tsh(o.amount), style: t.headlineMedium?.merge(display).copyWith(fontSize: 40))),
                 const SizedBox(height: 10),
                 const NoteRule(),
                 const SizedBox(height: 6),
@@ -437,10 +432,7 @@ class _ShipSheetState extends State<ShipSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Tuma mzigo wa order #${widget.order.id}',
-              style: Theme.of(context).textTheme.titleLarge?.merge(tabular),
-            ),
+            Text('Tuma mzigo wa order #${widget.order.id}', style: Theme.of(context).textTheme.titleLarge),
             Text('${widget.order.customerName} · ${widget.order.destination}'),
             const SizedBox(height: 16),
             TextField(
@@ -581,7 +573,7 @@ class _ActivityState extends ConsumerState<_Activity> {
         const ListTile(
           title: Text(
             'Historia na mjadala',
-            style: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w500),
+            style: TextStyle(fontFamily: serif, fontSize: 26, fontWeight: FontWeight.w400),
           ),
         ),
         Expanded(

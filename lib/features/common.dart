@@ -25,10 +25,10 @@ class Avatar extends StatelessWidget {
       child: Text(
         initials(name),
         style: TextStyle(
-          fontFamily: 'Newsreader',
+          fontFamily: 'Instrument Serif',
           color: scheme.onSurface,
-          fontSize: radius * 0.75,
-          fontWeight: FontWeight.w600,
+          fontSize: radius * 0.95,
+          fontWeight: FontWeight.w400,
         ),
       ),
     );

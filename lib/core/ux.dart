@@ -11,8 +11,11 @@ import 'theme.dart';
 // ---------------------------------------------------------------------------
 // Namba za upana sawa (tabular): bei, saa na hesabu hazitikisiki zikibadilika.
 // ---------------------------------------------------------------------------
-// Namba kwa serif ya kawaida (kama kitabu), kila tarakimu ikiwa na upana sawa.
-const tabular = TextStyle(fontFamily: serif, fontFeatures: [FontFeature.tabularFigures()]);
+// Namba ndogo kwa sans, kila tarakimu ikiwa na upana sawa.
+const tabular = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
+
+// Namba kubwa (hesabu ya leo, kiasi cha order): serif maridadi.
+const display = TextStyle(fontFamily: serif, fontWeight: FontWeight.w400, letterSpacing: 0.2);
 
 /// Namba za upana sawa ndani ya maandishi ya kawaida (sans), kwa sentensi ndefu.
 const tabularSans = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
