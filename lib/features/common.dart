@@ -14,16 +14,13 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = [
-      Colors.teal, Colors.indigo, Colors.orange, Colors.pink,
-      Colors.green, Colors.blue, Colors.deepPurple, Colors.brown,
-    ];
-    final c = colors[name.codeUnits.fold<int>(0, (a, b) => a + b) % colors.length];
+    // Minimalist: herufi za kwanza kwenye duara hafifu, bila rangi nyingi.
+    final scheme = Theme.of(context).colorScheme;
     return CircleAvatar(
       radius: radius,
-      backgroundColor: c,
+      backgroundColor: scheme.surfaceContainerHighest,
       child: Text(initials(name),
-          style: TextStyle(color: Colors.white, fontSize: radius * 0.8, fontWeight: FontWeight.w600)),
+          style: TextStyle(color: scheme.onSurface, fontSize: radius * 0.72, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -34,20 +31,15 @@ class RoleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (role) {
-      Role.admin => Colors.red,
-      Role.delivery => Colors.blue,
-      Role.shipping => Colors.orange,
-      Role.staff => Colors.grey,
-    };
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: dark ? 0.25 : 0.15),
-        borderRadius: BorderRadius.circular(12),
+    // Minimalist: neno tu, bila kijaza; admin anaonekana kwa uzito wa herufi.
+    final scheme = Theme.of(context).colorScheme;
+    return Text(
+      role.label,
+      style: TextStyle(
+        color: role == Role.admin ? scheme.onSurface : scheme.onSurfaceVariant,
+        fontSize: 12.5,
+        fontWeight: role == Role.admin ? FontWeight.w600 : FontWeight.w400,
       ),
-      child: Text(role.label, style: TextStyle(color: dark ? color.shade200 : color.shade800, fontSize: 12)),
     );
   }
 }

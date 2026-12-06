@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../core/config.dart';
 import '../../core/supa.dart';
-import '../../core/theme.dart';
 import '../../data/repo.dart';
 import '../common.dart';
 
@@ -56,15 +55,16 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: brand,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Card(
+              shape: const RoundedRectangleBorder(),
+              color: Colors.transparent,
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(8),
                 // AutofillGroup: kifaa (Google/iCloud Keychain, kivinjari) kinajaza
                 // barua pepe na nenosiri, na kupendekeza nenosiri imara wakati wa kujisajili.
                 child: AutofillGroup(
@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(Icons.forum_rounded, size: 56, color: brand),
+                        Icon(Icons.forum_rounded, size: 44, color: Theme.of(context).colorScheme.primary),
                         const SizedBox(height: 8),
                         Text(
                           AppConfig.appName,

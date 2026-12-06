@@ -61,8 +61,8 @@ class ChannelsPage extends ConsumerWidget {
                         Container(
                           width: 48,
                           height: 48,
-                          decoration: smoothBox(color: scheme.primaryContainer, radius: BorderRadius.circular(14)),
-                          child: Icon(Icons.tag, color: scheme.onPrimaryContainer),
+                          decoration: smoothBox(color: scheme.surfaceContainerLow, radius: BorderRadius.circular(14)),
+                          child: Icon(Icons.tag, size: 20, color: scheme.onSurfaceVariant),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

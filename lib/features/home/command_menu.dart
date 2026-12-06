@@ -57,7 +57,7 @@ Future<void> openCommandMenu(BuildContext context) {
   final router = GoRouter.of(context);
   return showDialog<void>(
     context: context,
-    barrierColor: Colors.black38,
+    barrierColor: Colors.black26,
     builder: (_) => _CommandMenu(onGo: router.go),
   );
 }
@@ -145,10 +145,11 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 12, left: 12, right: 12),
         child: Material(
-          shape: smooth(20),
+          shape: smooth(18).copyWith(side: BorderSide(color: theme.colorScheme.outlineVariant)),
           clipBehavior: Clip.antiAlias,
-          color: theme.colorScheme.surfaceContainerHigh,
-          elevation: 12,
+          color: theme.colorScheme.surface,
+          elevation: 6,
+          shadowColor: Colors.black38,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height * 0.6),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -179,7 +180,7 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
                           final it = items[i];
                           return ListTile(
                             selected: i == _sel,
-                            selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.10),
+                            selectedTileColor: theme.colorScheme.surfaceContainerLow,
                             leading: Icon(it.icon),
                             title: Text(it.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tabular),
                             subtitle: Text(it.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/format.dart';
 import '../../core/supa.dart';
+import '../../core/theme.dart';
 import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
@@ -204,9 +205,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                           hintMaxLines: 1,
                           isDense: true,
                           filled: true,
-                          fillColor: Theme.of(context).brightness == Brightness.dark
-                              ? const Color(0xFF2A2433)
-                              : Colors.white,
+                          fillColor: Tone.of(context).subtle,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
@@ -238,27 +237,21 @@ class _DayDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    // Minimalist: neno dogo katikati, bila kisanduku.
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: smoothBox(
-            color: dark ? const Color(0xFF2A2433) : Colors.white,
-            radius: BorderRadius.circular(8),
-            shadows: const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))],
-          ),
-          child: Text(label, style: Theme.of(context).textTheme.labelMedium),
-        ),
+        child: Text(label,
+            style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0.4, fontWeight: FontWeight.w500)),
       ),
     );
   }
 }
 
-/// Rangi ya nyuma ya chat (kama WhatsApp, kwa rangi za app).
-Color chatBackground(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF14101A) : const Color(0xFFEFE7EF);
+/// Rangi ya nyuma ya chat: ileile ya ukurasa (minimalist).
+Color chatBackground(BuildContext context) => Tone.of(context).bg;
 
 /// Kiputo cha ujumbe: vyako kulia (rangi ya app), vya wengine kushoto (cheupe, na jina).
 class _MessageTile extends StatelessWidget {
@@ -276,44 +269,17 @@ class _MessageTile extends StatelessWidget {
   final bool canDelete;
   final bool mine;
 
-  // Rangi angavu zaidi kwa dark mode ili majina yasomeke.
-  static const _nameColorsDark = [
-    Color(0xFF4DD0C8),
-    Color(0xFF8C9EFF),
-    Color(0xFFFFAB66),
-    Color(0xFFF48FB1),
-    Color(0xFF81C784),
-    Color(0xFF64B5F6),
-    Color(0xFFCE93D8),
-    Color(0xFFBCAAA4),
-  ];
-
-  static const _nameColors = [
-    Color(0xFF0B7A75),
-    Color(0xFF3949AB),
-    Color(0xFFD35400),
-    Color(0xFFAD1457),
-    Color(0xFF2E7D32),
-    Color(0xFF1565C0),
-    Color(0xFF6A1B9A),
-    Color(0xFF795548),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     final name = author?.displayName ?? 'Mtumiaji';
-    final palette = dark ? _nameColorsDark : _nameColors;
-    final nameColor = palette[name.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length];
-    final bubbleColor = mine
-        ? (dark ? const Color(0xFF4A2E57) : const Color(0xFFE3CDEB))
-        : (dark ? const Color(0xFF2A2433) : Colors.white);
+    final tone = Tone.of(context);
+    final bubbleColor = mine ? tone.accentSoft : tone.subtle;
     final maxWidth = (MediaQuery.sizeOf(context).width * 0.78).clamp(0.0, 520.0);
-    const r = Radius.circular(12);
+    const r = Radius.circular(18);
     final radius = BorderRadius.only(
-      topLeft: !mine && showHeader ? const Radius.circular(2) : r,
-      topRight: mine && showHeader ? const Radius.circular(2) : r,
+      topLeft: !mine && showHeader ? const Radius.circular(6) : r,
+      topRight: mine && showHeader ? const Radius.circular(6) : r,
       bottomLeft: r,
       bottomRight: r,
     );
@@ -345,11 +311,10 @@ class _MessageTile extends StatelessWidget {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: maxWidth),
       margin: EdgeInsets.only(top: showHeader ? 6 : 2),
-      padding: const EdgeInsets.fromLTRB(9, 6, 9, 5),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
       decoration: smoothBox(
         color: bubbleColor,
         radius: radius,
-        shadows: const [BoxShadow(color: Color(0x14000000), blurRadius: 1.5, offset: Offset(0, 1))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,7 +330,7 @@ class _MessageTile extends StatelessWidget {
                     child: Text(
                       name,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: nameColor, fontWeight: FontWeight.w700, fontSize: 13.5),
+                      style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600, fontSize: 13.5),
                     ),
                   ),
                   if (author != null && author!.role != Role.staff) ...[
@@ -410,7 +375,7 @@ class _MessageTile extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 44),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                    color: theme.colorScheme.surface.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(8),
                     border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 3)),
                   ),

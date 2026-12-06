@@ -154,15 +154,14 @@ class SkeletonCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Theme.of(context).colorScheme.surfaceContainerLow;
+    final line = Theme.of(context).colorScheme.outlineVariant;
     return Skeleton(
       child: ListView.builder(
         physics: const NeverScrollableScrollPhysics(),
         itemCount: count,
         itemBuilder: (_, i) => Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          padding: const EdgeInsets.all(14),
-          decoration: smoothBox(color: card, radius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: line))),
           child: LayoutBuilder(
             builder: (_, c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
@@ -192,9 +191,9 @@ class SkeletonBubbles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final other = dark ? const Color(0xFF2A2433) : Colors.white;
-    final mine = dark ? const Color(0xFF4A2E57) : const Color(0xFFE3CDEB);
+    final scheme = Theme.of(context).colorScheme;
+    final other = scheme.surfaceContainerLow;
+    final mine = scheme.primaryContainer;
     const sizes = [(false, 220.0, 48.0), (false, 160.0, 40.0), (true, 200.0, 40.0), (false, 260.0, 64.0), (true, 140.0, 40.0)];
     return Skeleton(
       child: ListView(
@@ -209,7 +208,7 @@ class SkeletonBubbles extends StatelessWidget {
                 width: w,
                 height: h,
                 margin: EdgeInsets.fromLTRB(isMine ? 48 : 44, 4, isMine ? 10 : 48, 4),
-                decoration: smoothBox(color: isMine ? mine : other, radius: BorderRadius.circular(12)),
+                decoration: smoothBox(color: isMine ? mine : other, radius: BorderRadius.circular(18)),
               ),
             ),
         ],

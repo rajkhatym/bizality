@@ -42,9 +42,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
     final all = orders.value ?? const <Order>[];
     final shown = all.where(_matches).toList();
     final fresh = shown.where((o) => o.status == OrderStatus.newOrder).toList();
-    final active = shown
-        .where((o) => o.status == OrderStatus.accepted || o.status == OrderStatus.onTheWay)
-        .toList();
+    final active = shown.where((o) => o.status == OrderStatus.accepted || o.status == OrderStatus.onTheWay).toList();
     final done = shown.where((o) => o.status.isDone).toList();
     String label(String name, int n) => n == 0 ? name : '$name ($n)';
 
@@ -61,9 +59,8 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
             ),
           ],
           bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(child: Text(label('Mpya', fresh.length), style: tabular)),
               Tab(child: Text(label('Zinaendelea', active.length), style: tabular)),
@@ -82,43 +79,57 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
           loading: () => const SkeletonCards(),
           error: (e, _) => ErrorView(e),
           data: (_) {
-            return Column(children: [
-              _Summary(all: all),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                child: Row(children: [
-                  Expanded(
-                    child: TextField(
-                      decoration: const InputDecoration(
-                        isDense: true,
-                        prefixIcon: Icon(Icons.search),
-                        hintText: 'Tafuta mteja, simu, #namba, mkoa...',
+            // Upana wa kusomeka kwenye skrini pana.
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 820),
+                child: Column(
+                  children: [
+                    _Summary(all: all),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                prefixIcon: Icon(Icons.search, size: 20),
+                                hintText: 'Tafuta',
+                              ),
+                              onChanged: (v) => setState(() => _query = v.trim()),
+                            ),
+                          ),
+                          if (role == Role.admin || role == Role.staff) ...[
+                            const SizedBox(width: 8),
+                            DropdownButton<DeliveryType?>(
+                              value: _type,
+                              underline: const SizedBox(),
+                              borderRadius: BorderRadius.circular(12),
+                              hint: const Text('Zote'),
+                              onChanged: (v) => setState(() => _type = v),
+                              items: [
+                                const DropdownMenuItem(value: null, child: Text('Zote')),
+                                for (final t in DeliveryType.values) DropdownMenuItem(value: t, child: Text(t.label)),
+                              ],
+                            ),
+                          ],
+                        ],
                       ),
-                      onChanged: (v) => setState(() => _query = v.trim()),
                     ),
-                  ),
-                  if (role == Role.admin || role == Role.staff) ...[
-                    const SizedBox(width: 8),
-                    DropdownButton<DeliveryType?>(
-                      value: _type,
-                      hint: const Text('Zote'),
-                      onChanged: (v) => setState(() => _type = v),
-                      items: [
-                        const DropdownMenuItem(value: null, child: Text('Zote')),
-                        for (final t in DeliveryType.values) DropdownMenuItem(value: t, child: Text(t.label)),
-                      ],
+                    Expanded(
+                      child: TabBarView(
+                        children: [
+                          _OrderList(orders: fresh, empty: 'Hakuna order mpya'),
+                          _OrderList(orders: active, empty: 'Hakuna order inayoendelea'),
+                          _OrderList(orders: done, empty: 'Bado hakuna iliyokamilika'),
+                        ],
+                      ),
                     ),
                   ],
-                ]),
+                ),
               ),
-              Expanded(
-                child: TabBarView(children: [
-                  _OrderList(orders: fresh, empty: 'Hakuna order mpya'),
-                  _OrderList(orders: active, empty: 'Hakuna order inayoendelea'),
-                  _OrderList(orders: done, empty: 'Bado hakuna iliyokamilika'),
-                ]),
-              ),
-            ]);
+            );
           },
         ),
       ),
@@ -141,8 +152,7 @@ class _Summary extends StatelessWidget {
 
     final todays = all.where((o) => isToday(o.createdAt) && o.status != OrderStatus.cancelled).toList();
     final completed = all
-        .where((o) =>
-            (o.status == OrderStatus.delivered || o.status == OrderStatus.shipped) && isToday(o.updatedAt))
+        .where((o) => (o.status == OrderStatus.delivered || o.status == OrderStatus.shipped) && isToday(o.updatedAt))
         .length;
     final value = todays.fold<double>(0, (a, o) => a + o.amount);
     final smsFailed = all.where((o) => o.smsStatus == SmsStatus.failed).length;
@@ -150,29 +160,39 @@ class _Summary extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text('${todays.length}',
-            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w700, height: 1)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('orders leo', style: t.titleSmall),
-            const SizedBox(height: 2),
-            Text.rich(
-              TextSpan(children: [
-                TextSpan(text: '$completed zimekamilika · ${tsh(value)}'),
-                if (smsFailed > 0)
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${todays.length}',
+            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w300, height: 1, letterSpacing: -1),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('orders leo', style: t.titleSmall),
+                const SizedBox(height: 2),
+                Text.rich(
                   TextSpan(
-                    text: ' · $smsFailed SMS zimeshindwa',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
+                    children: [
+                      TextSpan(text: '$completed zimekamilika · ${tsh(value)}'),
+                      if (smsFailed > 0)
+                        TextSpan(
+                          text: ' · $smsFailed SMS zimeshindwa',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
+                        ),
+                    ],
                   ),
-              ]),
-              style: t.bodySmall?.merge(tabular).copyWith(color: muted),
+                  style: t.bodySmall?.merge(tabular).copyWith(color: muted),
+                ),
+              ],
             ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -185,59 +205,71 @@ class _OrderList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (orders.isEmpty) {
-      return Center(child: Padding(padding: const EdgeInsets.all(32), child: BalancedText(empty, textAlign: TextAlign.center)));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: BalancedText(empty, textAlign: TextAlign.center),
+        ),
+      );
     }
     final profiles = ref.watch(profilesProvider).value ?? const <String, Profile>{};
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 88),
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final small = theme.textTheme.bodySmall?.merge(tabular).copyWith(color: muted);
+    // Minimalist: orodha tambarare, mistari myembamba kati ya orders, hakuna kadi.
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 96),
       itemCount: orders.length,
+      separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
-        final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-        final small = Theme.of(context).textTheme.bodySmall?.merge(tabular).copyWith(color: muted);
-        return Card(
-          elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => context.go('/orders/${o.id}'),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(o.customerName,
+        return InkWell(
+          onTap: () => context.go('/orders/${o.id}'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        o.customerName,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                  ),
-                  const SizedBox(width: 8),
-                  // Chip inaruka hadi ukurasa wa order (view transition).
-                  Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
-                ]),
-                const SizedBox(height: 2),
-                Text(o.items, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: muted)),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Icon(o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.two_wheeler,
-                      size: 16, color: muted),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(o.destination, overflow: TextOverflow.ellipsis)),
-                  const SizedBox(width: 8),
-                  Text(tsh(o.amount), style: tabular.copyWith(fontWeight: FontWeight.w700)),
-                ]),
-                const SizedBox(height: 4),
-                Row(children: [
-                  Expanded(
-                    child: Text(
-                      ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
-                      overflow: TextOverflow.ellipsis,
-                      style: small,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                  if (o.smsStatus != null) SmsChip(o.smsStatus!),
-                ]),
-              ]),
+                    const SizedBox(width: 12),
+                    Text(tsh(o.amount), style: tabular.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  [o.items, o.destination].where((s) => s.isNotEmpty).join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: muted),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    // Chip inaruka hadi ukurasa wa order (view transition).
+                    Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
+                        overflow: TextOverflow.ellipsis,
+                        style: small,
+                      ),
+                    ),
+                    if (o.smsStatus != null) SmsChip(o.smsStatus!),
+                  ],
+                ),
+              ],
             ),
           ),
         );

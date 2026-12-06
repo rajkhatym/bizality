@@ -144,8 +144,6 @@ class _Info extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Card(
-          elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
             child: Column(
@@ -167,7 +165,10 @@ class _Info extends StatelessWidget {
                   style: t.bodySmall?.merge(tabular).copyWith(color: muted),
                 ),
                 const SizedBox(height: 14),
-                Text(tsh(o.amount), style: t.headlineMedium?.merge(tabular).copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  tsh(o.amount),
+                  style: t.headlineMedium?.merge(tabular).copyWith(fontWeight: FontWeight.w300, letterSpacing: -0.5),
+                ),
                 const SizedBox(height: 10),
                 const Divider(height: 1),
                 const SizedBox(height: 6),
@@ -185,8 +186,6 @@ class _Info extends StatelessWidget {
         ),
         if (o.status == OrderStatus.shipped)
           Card(
-            elevation: 0,
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
