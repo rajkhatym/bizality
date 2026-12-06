@@ -14,6 +14,7 @@ import 'features/home/split_view.dart';
 import 'features/orders/order_detail_page.dart';
 import 'features/orders/order_form_page.dart';
 import 'features/orders/orders_page.dart';
+import 'features/team/account_page.dart';
 import 'features/team/team_page.dart';
 
 class _AuthRefresh extends ChangeNotifier {
@@ -46,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => HomeShell(shell: shell),
+        builder: (_, state, shell) => HomeShell(shell: shell, location: state.uri.path),
         branches: [
           StatefulShellBranch(
             preload: true,
@@ -122,6 +123,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/team',
                 builder: (_, _) => const PanelIfWide(child: TeamPage()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            preload: true,
+            routes: [
+              GoRoute(
+                path: '/me',
+                builder: (_, _) => const PanelIfWide(child: AccountPage()),
               ),
             ],
           ),

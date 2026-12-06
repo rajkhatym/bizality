@@ -370,10 +370,12 @@ class NoteCard extends StatelessWidget {
     return Container(
       margin: margin,
       padding: padding,
+      // Kadi nyeupe yenye kivuli laini (giza: mstari hafifu badala ya kivuli).
       decoration: BoxDecoration(
         color: color ?? t.card,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: t.line),
+        border: t.cardShadow.isEmpty ? Border.all(color: t.line) : null,
+        boxShadow: t.cardShadow,
       ),
       child: child,
     );
@@ -415,8 +417,8 @@ class _NoteButtonState extends State<NoteButton> {
   Widget build(BuildContext context) {
     final t = Tone.of(context);
     final enabled = widget.onPressed != null;
-    final bg = !enabled ? t.hover : (widget.filled ? t.ink : t.bg);
-    final fg = !enabled ? t.faint : (widget.filled ? t.bg : t.ink);
+    final bg = !enabled ? t.hover : (widget.filled ? Tone.navy : t.card);
+    final fg = !enabled ? t.faint : (widget.filled ? Colors.white : t.ink);
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,

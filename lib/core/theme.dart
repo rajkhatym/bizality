@@ -31,40 +31,48 @@ class Tone {
   final Color ink; // maandishi makuu
   final Color muted; // maandishi ya pili
   final Color faint; // vidokezo, saa
-  final Color pen; // wino wa kalamu (mwandiko)
+  final Color pen; // rangi kuu (navy)
   final Color redPen; // kalamu nyekundu: tahadhari
-  final Color marker; // rangi ya highlighter nyuma ya maandishi
+  final Color marker; // dhahabu: kilichochaguliwa, viungo kama "Ona zote"
   final Color mine; // viputo vyako
 
   static const light = Tone(
     bg: Color(0xFFFFFFFF),
-    side: Color(0xFFF7F6F3),
+    side: Color(0xFFF6F7FB),
     card: Color(0xFFFFFFFF),
-    hover: Color(0xFFF1F0EC),
-    line: Color(0xFFE9E8E4),
-    ink: Color(0xFF2F2D29),
-    muted: Color(0xFF6F6C66),
-    faint: Color(0xFF9B9890),
-    pen: Color(0xFF5B2A6E),
-    redPen: Color(0xFFB4372B),
-    marker: Color(0xFFFCEFA6),
-    mine: Color(0xFFF4EFE7),
+    hover: Color(0xFFEEEFF6),
+    line: Color(0xFFE8E9F1),
+    ink: Color(0xFF1D1D2B),
+    muted: Color(0xFF6E6E80),
+    faint: Color(0xFF9A9AAB),
+    pen: Color(0xFF23206E), // navy: rangi kuu ya app
+    redPen: Color(0xFFD64545),
+    marker: Color(0xFFF4A51C), // dhahabu: kilichochaguliwa, viungo
+    mine: Color(0xFFE9E8F7),
   );
 
   static const dark = Tone(
-    bg: Color(0xFF191918),
-    side: Color(0xFF202020),
-    card: Color(0xFF202020),
-    hover: Color(0xFF2A2A28),
-    line: Color(0xFF2F2F2D),
-    ink: Color(0xFFE6E4DF),
-    muted: Color(0xFFA5A29B),
-    faint: Color(0xFF7D7A74),
-    pen: Color(0xFFD4B0E2),
-    redPen: Color(0xFFF08A7E),
-    marker: Color(0xFF5A4A16),
-    mine: Color(0xFF2C2925),
+    bg: Color(0xFF0F1020),
+    side: Color(0xFF15162A),
+    card: Color(0xFF1A1B31),
+    hover: Color(0xFF25274A),
+    line: Color(0xFF2A2C4A),
+    ink: Color(0xFFECECF5),
+    muted: Color(0xFFA6A7BF),
+    faint: Color(0xFF77789A),
+    pen: Color(0xFFA5A2FF),
+    redPen: Color(0xFFFF7B7B),
+    marker: Color(0xFFF7B544),
+    mine: Color(0xFF2A2862),
   );
+
+  /// Navy ya kadi ya muhtasari na kitufe cha katikati (sawa kwenye mwanga na giza).
+  static const navy = Color(0xFF23206E);
+
+  /// Kivuli laini cha kadi nyeupe.
+  List<BoxShadow> get cardShadow => identical(this, dark)
+      ? const []
+      : const [BoxShadow(color: Color(0x141D1D2B), blurRadius: 18, offset: Offset(0, 4))];
 
   static Tone of(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
@@ -76,12 +84,11 @@ ThemeData buildTheme(Brightness b) {
   final t = b == Brightness.dark ? Tone.dark : Tone.light;
   final hairline = BorderSide(color: t.line);
   final scheme = ColorScheme.fromSeed(seedColor: brand, brightness: b).copyWith(
-    // "Weusi juu ya weupe": kitufe kikuu ni wino, si rangi.
-    primary: t.ink,
-    onPrimary: t.bg,
+    primary: t.pen,
+    onPrimary: b == Brightness.dark ? Tone.navy : Colors.white,
     primaryContainer: t.hover,
     onPrimaryContainer: t.ink,
-    secondary: t.pen,
+    secondary: t.marker,
     secondaryContainer: t.hover,
     onSecondaryContainer: t.ink,
     surface: t.bg,
@@ -148,14 +155,13 @@ ThemeData buildTheme(Brightness b) {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false, // kichwa kushoto kwenye vifaa vyote (Mac huweka katikati)
-      shape: Border(bottom: hairline),
+      centerTitle: true, // kichwa katikati, kama app za iPhone
       titleTextStyle: TextStyle(
         fontFamily: serif,
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
         color: t.ink,
-        letterSpacing: -0.5,
+        letterSpacing: -0.3,
       ),
     ),
     // Mabadiliko ya kurasa: Android = predictive back, iOS = swipe, web/desktop = fade.
@@ -171,13 +177,19 @@ ThemeData buildTheme(Brightness b) {
     dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: t.side,
+      fillColor: t.card,
       hintStyle: TextStyle(color: t.faint),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: hairline),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: hairline),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: t.line, width: 1.4),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: t.line, width: 1.4),
+      ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: t.muted),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: t.pen, width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -269,7 +281,7 @@ ThemeData buildTheme(Brightness b) {
     tabBarTheme: TabBarThemeData(
       labelColor: t.ink,
       unselectedLabelColor: t.faint,
-      indicator: UnderlineTabIndicator(borderSide: BorderSide(color: t.ink, width: 2)),
+      indicator: UnderlineTabIndicator(borderSide: BorderSide(color: t.marker, width: 2.5)),
       indicatorSize: TabBarIndicatorSize.label,
       dividerColor: Colors.transparent,
       labelStyle: const TextStyle(fontFamily: sans, fontWeight: FontWeight.w600, fontSize: 14),
@@ -278,7 +290,7 @@ ThemeData buildTheme(Brightness b) {
     ),
     listTileTheme: ListTileThemeData(iconColor: t.faint, selectedColor: t.ink, selectedTileColor: t.hover),
     badgeTheme: BadgeThemeData(backgroundColor: t.redPen, textColor: Colors.white),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: t.ink),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: t.pen),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(8)),
       textStyle: TextStyle(color: t.bg, fontFamily: sans, fontSize: 12),

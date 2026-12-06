@@ -16,10 +16,7 @@ class TeamPage extends ConsumerWidget {
     final me = ref.watch(myProfileProvider);
     final profiles = ref.watch(profilesProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Timu'),
-        actions: [IconButton(tooltip: 'Toka', icon: const Icon(Icons.logout), onPressed: () => Repo.signOut())],
-      ),
+      appBar: AppBar(title: const Text('Timu')),
       body: profiles.when(
         loading: () => const SkeletonList(rows: 6),
         error: (e, _) => ErrorView(e),
@@ -32,19 +29,6 @@ class TeamPage extends ConsumerWidget {
             );
           return ListView(
             children: [
-              if (me != null)
-                Card(
-                  child: ListTile(
-                    leading: Avatar(name: me.displayName, radius: 22),
-                    title: Text(me.displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('Wewe · ${me.role.label}'),
-                    trailing: IconButton(
-                      tooltip: 'Hariri wasifu',
-                      icon: const Icon(Icons.edit),
-                      onPressed: () => _editMe(context, me),
-                    ),
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Text(
@@ -79,42 +63,43 @@ class TeamPage extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _editMe(BuildContext context, Profile me) async {
-    final name = TextEditingController(text: me.fullName);
-    final phone = TextEditingController(text: me.phone ?? '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Wasifu wangu'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: name,
-              autofillHints: const [AutofillHints.name],
-              decoration: const InputDecoration(labelText: 'Jina'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: phone,
-              keyboardType: TextInputType.phone,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              decoration: const InputDecoration(labelText: 'Simu'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Ghairi')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Hifadhi')),
+/// Hariri jina na simu yangu.
+Future<void> editMyProfile(BuildContext context, Profile me) async {
+  final name = TextEditingController(text: me.fullName);
+  final phone = TextEditingController(text: me.phone ?? '');
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Wasifu wangu'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: name,
+            autofillHints: const [AutofillHints.name],
+            decoration: const InputDecoration(labelText: 'Jina'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: phone,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            decoration: const InputDecoration(labelText: 'Simu'),
+          ),
         ],
       ),
-    );
-    if (ok != true) return;
-    try {
-      await Repo.updateMyProfile(name.text, phone.text);
-    } catch (e) {
-      if (context.mounted) showSnack(context, friendlyError(e), error: true);
-    }
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Ghairi')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Hifadhi')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  try {
+    await Repo.updateMyProfile(name.text, phone.text);
+  } catch (e) {
+    if (context.mounted) showSnack(context, friendlyError(e), error: true);
   }
 }

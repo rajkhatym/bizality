@@ -35,7 +35,10 @@ class ChannelsPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: me?.isAdmin == true
-          ? NoteButton(icon: Icons.add, label: 'Channel mpya', onPressed: () => _createChannel(context))
+          ? Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+              child: NoteButton(icon: Icons.add, label: 'Channel mpya', onPressed: () => _createChannel(context)),
+            )
           : null,
       body: channels.when(
         loading: () => const SkeletonList(rows: 4, leading: 48, square: true),
@@ -44,9 +47,9 @@ class ChannelsPage extends ConsumerWidget {
             ? const Center(child: Text('Hakuna channel bado'))
             : ListView.separated(
                 // Kila channel ni kadi yenye kona za mviringo.
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 96),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox(height: 14),
                 itemBuilder: (_, i) {
                   final c = list[i];
                   final m = last[c.id];
@@ -57,36 +60,44 @@ class ChannelsPage extends ConsumerWidget {
                       ? (c.description.isEmpty ? 'Hakuna ujumbe bado' : c.description)
                       : '$who: ${m.body.isEmpty ? '📷 Picha' : m.body}';
                   final scheme = Theme.of(context).colorScheme;
-                  return Padding(
-                    padding: EdgeInsets.zero,
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: Tone.of(context).cardShadow,
+                    ),
                     child: Material(
-                      color: c.id == selectedId ? scheme.surfaceContainerHighest : Tone.of(context).card,
+                      color: Tone.of(context).card,
+                      elevation: 0,
                       shape: RoundedSuperellipseBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: c.id == selectedId ? scheme.outline : scheme.outlineVariant),
+                        borderRadius: BorderRadius.circular(16),
+                        side: c.id == selectedId
+                            ? BorderSide(color: Tone.of(context).marker, width: 1.6)
+                            : (Tone.of(context).cardShadow.isEmpty
+                                  ? BorderSide(color: scheme.outlineVariant)
+                                  : BorderSide.none),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => context.go('/chat/${c.id}'),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 18, 16),
                           child: Row(
                             children: [
                               Container(
-                                width: 40,
-                                height: 40,
+                                width: 46,
+                                height: 46,
                                 decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: Tone.of(context).hover,
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Center(
                                   child: Text(
                                     c.name.isEmpty ? '' : c.name.characters.first.toUpperCase(),
                                     style: TextStyle(
                                       fontFamily: serif,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                      color: scheme.onSurfaceVariant,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w700,
+                                      color: Tone.of(context).pen,
                                     ),
                                   ),
                                 ),

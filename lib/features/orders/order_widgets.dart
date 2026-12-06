@@ -2,20 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../models/order.dart';
 
-/// Rangi ya tag kwa kila hali (kama "select" za Notion).
+/// Rangi ya kila hali: bluu = mpya, dhahabu = inashughulikiwa, kijani = imekamilika.
 Color stampColor(OrderStatus s, bool dark) => switch (s) {
-  OrderStatus.newOrder => dark ? const Color(0xFF8DB6EC) : const Color(0xFF2B5C9E),
-  OrderStatus.accepted => dark ? const Color(0xFFB9B2EE) : const Color(0xFF5A4BA6),
-  OrderStatus.onTheWay => dark ? const Color(0xFFEDB27C) : const Color(0xFFA2561C),
-  OrderStatus.delivered => dark ? const Color(0xFF8FCB9A) : const Color(0xFF3A7348),
-  OrderStatus.shipped => dark ? const Color(0xFF83C9C2) : const Color(0xFF2A6F69),
-  OrderStatus.cancelled => dark ? const Color(0xFFA5A29B) : const Color(0xFF7A7770),
+  OrderStatus.newOrder => dark ? const Color(0xFF8EA6FF) : const Color(0xFF3B4FD8),
+  OrderStatus.accepted => dark ? const Color(0xFFF7B544) : const Color(0xFFE59A0C),
+  OrderStatus.onTheWay => dark ? const Color(0xFFFFA45C) : const Color(0xFFE5730C),
+  OrderStatus.delivered => dark ? const Color(0xFF5FD37A) : const Color(0xFF22A93B),
+  OrderStatus.shipped => dark ? const Color(0xFF5FD37A) : const Color(0xFF22A93B),
+  OrderStatus.cancelled => dark ? const Color(0xFFA6A7BF) : const Color(0xFF9A9AAB),
 };
 
-/// Hali ya order kama tag tulivu: rangi hafifu nyuma, neno la rangi ileile.
+/// Hali ya order: kitone cha rangi na neno kwa herufi kubwa (MPYA, IMEFIKA...).
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
+  const StatusChip(this.status, {super.key, this.size = 12.5});
   final OrderStatus status;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -24,25 +25,34 @@ class StatusChip extends StatelessWidget {
     // Hali ikibadilika, rangi na neno vinahama kwa uhuishaji unaoweza kukatizwa.
     return Material(
       type: MaterialType.transparency, // ili Hero ifanye kazi bila kubadili mtindo wa maandishi
-      child: AnimatedContainer(
+      child: AnimatedSize(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: c.withValues(alpha: dark ? 0.18 : 0.11),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: Text(
-              status.label,
-              key: ValueKey(status),
-              style: TextStyle(fontFamily: 'Inter', color: c, fontSize: 12.5, fontWeight: FontWeight.w500),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: size * 0.8,
+              height: size * 0.8,
+              decoration: BoxDecoration(color: c, shape: BoxShape.circle),
             ),
-          ),
+            SizedBox(width: size * 0.45),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Text(
+                status.label.toUpperCase(),
+                key: ValueKey(status),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  color: c,
+                  fontSize: size,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
