@@ -391,6 +391,7 @@ class NoteButton extends StatefulWidget {
     this.filled = true,
     this.expand = false,
     this.height = 46,
+    this.flyingPlane = false,
   });
 
   final String label;
@@ -399,6 +400,9 @@ class NoteButton extends StatefulWidget {
   final bool filled;
   final bool expand;
   final double height;
+
+  /// Badala ya [icon]: ndege ya karatasi inayoruka na kurudi kwa mzunguko.
+  final bool flyingPlane;
 
   @override
   State<NoteButton> createState() => _NoteButtonState();
@@ -417,7 +421,13 @@ class _NoteButtonState extends State<NoteButton> {
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (widget.icon != null) ...[Icon(widget.icon, size: 18, color: fg), const SizedBox(width: 8)],
+        if (widget.flyingPlane) ...[
+          FlyingPlane(color: fg, animate: enabled),
+          const SizedBox(width: 8),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, size: 18, color: fg),
+          const SizedBox(width: 8),
+        ],
         Flexible(
           child: Text(
             widget.label,
@@ -498,6 +508,114 @@ class Callout extends StatelessWidget {
         height: 1.4,
         fontWeight: red ? FontWeight.w500 : FontWeight.w400,
         color: color ?? (red ? t.redPen : t.muted),
+      ),
+    );
+  }
+}
+
+/// Ndege ya karatasi inayoruka: inatulia, inapaa juu-kulia na kupotea nje ya
+/// kisanduku chake, kisha inarudi kutoka chini-kushoto. Inarudia bila kikomo.
+/// Mfumo ukiomba mwendo mdogo (reduce motion), inabaki imetulia.
+class FlyingPlane extends StatefulWidget {
+  const FlyingPlane({super.key, required this.color, this.size = 18, this.animate = true});
+  final Color color;
+  final double size;
+  final bool animate;
+
+  @override
+  State<FlyingPlane> createState() => _FlyingPlaneState();
+}
+
+class _FlyingPlaneState extends State<FlyingPlane> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  // Mwelekeo wa kuruka: sawa na pua ya ndege (imeinama ~25° juu).
+  static const _dir = Offset(1, -0.47);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(FlyingPlane old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.animate && !reduce) {
+      if (!_c.isAnimating) _c.repeat();
+    } else {
+      _c.stop();
+      _c.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final box = widget.size + 6;
+    final travel = box * 1.1;
+    return SizedBox.square(
+      dimension: box,
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, child) {
+            final t = _c.value;
+            Offset pos;
+            double opacity;
+            double scale;
+            if (t < 0.28) {
+              // Imetulia, ikielea kidogo juu-chini.
+              pos = Offset(0, -1.2 * sin(t / 0.28 * pi));
+              opacity = 1;
+              scale = 1;
+            } else if (t < 0.6) {
+              // Inapaa: inaongeza kasi ikiondoka.
+              final k = Curves.easeInCubic.transform((t - 0.28) / 0.32);
+              pos = _dir * travel * k;
+              opacity = 1 - Curves.easeIn.transform(k);
+              scale = 1 - 0.25 * k;
+            } else if (t < 0.66) {
+              // Imefichwa nje ya kisanduku.
+              pos = -_dir * travel;
+              opacity = 0;
+              scale = 0.75;
+            } else if (t < 0.92) {
+              // Inarudi kutoka chini-kushoto na kutua katikati.
+              final k = Curves.easeOutCubic.transform((t - 0.66) / 0.26);
+              pos = -_dir * travel * (1 - k);
+              opacity = Curves.easeOut.transform(k);
+              scale = 0.75 + 0.25 * k;
+            } else {
+              pos = Offset.zero;
+              opacity = 1;
+              scale = 1;
+            }
+            return Transform.translate(
+              offset: pos,
+              child: Opacity(
+                opacity: opacity.clamp(0, 1),
+                child: Transform.scale(scale: scale, child: child),
+              ),
+            );
+          },
+          child: Center(
+            child: Transform.rotate(
+              angle: -0.44, // pua ya ndege ielekee juu-kulia
+              child: Icon(Icons.send_rounded, size: widget.size, color: widget.color),
+            ),
+          ),
+        ),
       ),
     );
   }

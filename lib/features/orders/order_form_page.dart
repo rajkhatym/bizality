@@ -203,7 +203,9 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
                   const SizedBox(height: 24),
                   NoteButton(
                     expand: true,
-                    icon: Icons.send,
+                    // Order mpya: ndege inayoruka; kuhariri: ikoni ya kawaida.
+                    icon: Icons.check,
+                    flyingPlane: widget.orderId == null,
                     label: widget.orderId == null ? 'Post order' : 'Hifadhi',
                     onPressed: _busy ? null : _save,
                   ),
