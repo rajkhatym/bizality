@@ -1,0 +1,58 @@
+name: Build iOS (iPhone)
+
+on:
+  push:
+    branches: [main, claude/ofisi-app]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.2'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Tests
+        run: flutter test
+
+      # Bila kusainiwa (no codesign): haihitaji akaunti ya Apple Developer.
+      # Secrets SUPABASE_URL na SUPABASE_ANON_KEY zikiwepo, inajenga app halisi;
+      # zisipokuwepo, inajenga toleo la demo.
+      - name: Build iOS
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            flutter build ios --release --no-codesign \
+              --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+              --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          else
+            echo "::warning::Hakuna SUPABASE secrets: inajenga toleo la DEMO"
+            flutter build ios --release --no-codesign --dart-define=DEMO=true
+          fi
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry Bizality-Ofisi-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bizality-ofisi-ios
+          path: Bizality-Ofisi-unsigned.ipa
+          retention-days: 14

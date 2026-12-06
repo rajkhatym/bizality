@@ -1,6 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 import '../core/format.dart';
 import '../core/supa.dart';
@@ -77,7 +78,29 @@ void showSnack(BuildContext context, String text, {bool error = false}) {
 Future<XFile?> pickImage(BuildContext context) async {
   final picker = ImagePicker();
   ImageSource? source = ImageSource.gallery;
-  if (!kIsWeb) {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+    // iPhone: action sheet ya Apple kutoka chini.
+    source = await showCupertinoModalPopup<ImageSource>(
+      context: context,
+      builder: (c) => CupertinoActionSheet(
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(c, ImageSource.camera),
+            child: const Text('Piga picha'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(c, ImageSource.gallery),
+            child: const Text('Chagua kwenye Picha'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.pop(c),
+          child: const Text('Ghairi'),
+        ),
+      ),
+    );
+  } else if (!kIsWeb) {
     source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (c) => SafeArea(

@@ -1,9 +1,9 @@
 // Vifaa vidogo vya UX vinavyotumika kote kwenye app.
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 
 import 'theme.dart';
@@ -619,4 +619,13 @@ class _FlyingPlaneState extends State<FlyingPlane> with SingleTickerProviderStat
       ),
     );
   }
+}
+
+/// Mtetemo mdogo wa kifaa (Taptic Engine kwenye iPhone), kama app za Apple:
+/// kitendo kimefanikiwa, kimeshindwa, au mguso mwepesi. Hauna athari kwenye web.
+abstract final class Haptics {
+  static void tap() => HapticFeedback.selectionClick();
+  static void sent() => HapticFeedback.lightImpact();
+  static void success() => HapticFeedback.mediumImpact();
+  static void error() => HapticFeedback.heavyImpact();
 }

@@ -74,6 +74,7 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
     try {
       if (widget.orderId == null) {
         final id = await Repo.createOrder(data, clientId: _clientId);
+        Haptics.success();
         if (mounted) context.go('/orders/$id');
       } else {
         await Repo.updateOrder(widget.orderId!, data);

@@ -64,6 +64,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
       ),
     );
     _text.clear();
+    Haptics.sent();
     setState(() => _image = null);
     _focus.requestFocus();
     try {

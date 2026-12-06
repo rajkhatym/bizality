@@ -260,15 +260,18 @@ Future<void> runOrderAction(BuildContext context, Order o, OrderAction action) a
   Future<void> run(Future<String?> Function() fn, String success) async {
     try {
       final warning = await fn();
+      warning == null ? Haptics.success() : Haptics.error();
       if (!context.mounted) return;
       showSnack(context, warning ?? success, error: warning != null);
     } catch (e) {
+      Haptics.error();
       if (context.mounted) showSnack(context, friendlyError(e), error: true);
     }
   }
 
   Future<void> optimistic(OrderStatus next, Future<void> Function() call, String success) async {
     overrides.set(o.id, next, assignedTo: o.assignedTo ?? myId);
+    Haptics.success(); // mabadiliko yanaonekana mara moja, mtetemo pamoja nayo
     try {
       await call();
       if (context.mounted) showSnack(context, success);
@@ -276,6 +279,7 @@ Future<void> runOrderAction(BuildContext context, Order o, OrderAction action) a
       Future.delayed(const Duration(seconds: 10), () => overrides.clear(o.id));
     } catch (e) {
       overrides.clear(o.id); // rudisha ilivyokuwa
+      Haptics.error();
       if (context.mounted) showSnack(context, friendlyError(e), error: true);
     }
   }
