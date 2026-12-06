@@ -61,6 +61,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
             Text(channel!.description, style: const TextStyle(fontSize: 12)),
         ]),
       ),
+      backgroundColor: chatBackground(context),
       body: Column(children: [
         Expanded(
           child: messages.when(
@@ -87,13 +88,13 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                           author: profiles[m.userId],
                           showHeader: !grouped,
                           canDelete: m.userId == me?.id || me?.isAdmin == true,
+                          mine: m.userId == me?.id,
                         ),
                       ]);
                     },
                   ),
           ),
         ),
-        const Divider(height: 1),
         if (_image != null)
           ListTile(
             dense: true,
@@ -124,9 +125,17 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
-                    hintText: 'Andika kwenye #${channel?.name ?? ''}',
+                    hintText: 'Andika ujumbe',
                     isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
+                    filled: true,
+                    fillColor: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF2A2433)
+                        : Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
               ),
@@ -151,75 +160,165 @@ class _DayDivider extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-        child: Row(children: [
-          const Expanded(child: Divider()),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF2A2433) : Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))],
           ),
-          const Expanded(child: Divider()),
-        ]),
-      );
+          child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+        ),
+      ),
+    );
+  }
 }
 
+/// Rangi ya nyuma ya chat (kama WhatsApp, kwa rangi za app).
+Color chatBackground(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF14101A) : const Color(0xFFEFE7EF);
+
+/// Kiputo cha ujumbe: vyako kulia (rangi ya app), vya wengine kushoto (cheupe, na jina).
 class _MessageTile extends StatelessWidget {
   const _MessageTile({
     required this.message,
     required this.author,
     required this.showHeader,
     required this.canDelete,
+    required this.mine,
   });
 
   final Message message;
   final Profile? author;
   final bool showHeader;
   final bool canDelete;
+  final bool mine;
+
+  static const _nameColors = [
+    Color(0xFF0B7A75), Color(0xFF3949AB), Color(0xFFD35400), Color(0xFFAD1457),
+    Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF6A1B9A), Color(0xFF795548),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final name = author?.displayName ?? 'Mtumiaji';
     final theme = Theme.of(context);
-    return InkWell(
-      onLongPress: canDelete ? () => _confirmDelete(context) : null,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(12, showHeader ? 8 : 1, 12, 1),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 40, child: showHeader ? Avatar(name: name) : null),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (showHeader)
-                Row(children: [
-                  Flexible(
-                    child: Text(name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 6),
-                  if (author != null && author!.role != Role.staff) RoleChip(author!.role),
-                  const SizedBox(width: 6),
-                  Text(timeOnly(message.createdAt), style: theme.textTheme.bodySmall),
-                ]),
-              if (message.body.isNotEmpty) SelectableText(message.body),
-              if (message.orderId != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: ActionChip(
-                    avatar: const Icon(Icons.local_shipping, size: 16),
-                    label: Text('Fungua Order #${message.orderId}'),
-                    onPressed: () => context.go('/orders/${message.orderId}'),
-                  ),
-                ),
-              if (message.attachmentPath != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: AttachmentImage(bucket: 'attachments', path: message.attachmentPath!),
-                ),
+    final dark = theme.brightness == Brightness.dark;
+    final name = author?.displayName ?? 'Mtumiaji';
+    final nameColor = _nameColors[name.codeUnits.fold<int>(0, (a, b) => a + b) % _nameColors.length];
+    final bubbleColor = mine
+        ? (dark ? const Color(0xFF4A2E57) : const Color(0xFFE3CDEB))
+        : (dark ? const Color(0xFF2A2433) : Colors.white);
+    final maxWidth = (MediaQuery.sizeOf(context).width * 0.78).clamp(0.0, 520.0);
+    const r = Radius.circular(12);
+    final radius = BorderRadius.only(
+      topLeft: !mine && showHeader ? const Radius.circular(2) : r,
+      topRight: mine && showHeader ? const Radius.circular(2) : r,
+      bottomLeft: r,
+      bottomRight: r,
+    );
+    final time = Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(timeOnly(message.createdAt),
+          style: theme.textTheme.bodySmall?.copyWith(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+      if (mine) ...[
+        const SizedBox(width: 3),
+        Icon(Icons.done, size: 14, color: theme.colorScheme.onSurfaceVariant),
+      ],
+    ]);
+
+    final bubble = Container(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      margin: EdgeInsets.only(top: showHeader ? 6 : 2),
+      padding: const EdgeInsets.fromLTRB(9, 6, 9, 5),
+      decoration: BoxDecoration(
+        color: bubbleColor,
+        borderRadius: radius,
+        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 1.5, offset: Offset(0, 1))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        if (!mine && showHeader)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(name,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: nameColor, fontWeight: FontWeight.w700, fontSize: 13.5)),
+              ),
+              if (author != null && author!.role != Role.staff) ...[
+                const SizedBox(width: 6),
+                Text(author!.role.label,
+                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+              ],
             ]),
           ),
-        ]),
+        if (message.attachmentPath != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: AttachmentImage(bucket: 'attachments', path: message.attachmentPath!),
+          ),
+        if (message.body.isNotEmpty)
+          // Saa inakaa mwishoni mwa maandishi kama WhatsApp.
+          Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 8,
+            children: [
+              SelectableText(message.body, style: const TextStyle(fontSize: 15.5, height: 1.3)),
+              Padding(padding: const EdgeInsets.only(top: 4), child: time),
+            ],
+          )
+        else
+          Align(alignment: Alignment.centerRight, widthFactor: 1, child: time),
+        if (message.orderId != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => context.go('/orders/${message.orderId}'),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 3)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.local_shipping, size: 16, color: theme.colorScheme.primary),
+                  const SizedBox(width: 6),
+                  Text('Fungua Order #${message.orderId}',
+                      style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    );
+
+    return GestureDetector(
+      onLongPress: canDelete ? () => _confirmDelete(context) : null,
+      child: Padding(
+        padding: EdgeInsets.only(left: mine ? 48 : 8, right: mine ? 10 : 48),
+        child: Row(
+          mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!mine) ...[
+              SizedBox(
+                width: 32,
+                child: showHeader
+                    ? Padding(padding: const EdgeInsets.only(top: 6), child: Avatar(name: name, radius: 15))
+                    : null,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Flexible(child: bubble),
+          ],
+        ),
       ),
     );
   }

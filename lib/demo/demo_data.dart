@@ -46,7 +46,7 @@ final _messages = [
   _m(3, 'u1', 'Mteja wa #104 amepiga simu, anataka mzigo ufike kabla ya saa 8 mchana.', 95),
   _m(4, 'u2', 'Nimeichukua, niko njiani kuelekea Sinza.', 90),
   _m(5, 'u2', 'Foleni kidogo Morocco lakini nitafika.', 89),
-  _m(6, 'u3', 'Mzigo wa Mwanza #106 umepakiwa kwenye basi la Shabiby, risiti nimeambatisha na mteja ameshapata SMS ✅', 40),
+  _m(6, 'u3', 'Mzigo wa Mwanza #106 umepakiwa kwenye basi la Shabiby, risiti nimeambatisha na mteja ameshapata SMS ✅', 40, img: 'u3/risiti.png'),
   _m(7, 'u1', 'Kazi nzuri Asha! 🎉', 38),
   _m(8, 'u5', 'Order mpya #107 ya Mbezi naichukua baada ya hii.', 5),
 ];
