@@ -35,8 +35,7 @@ class KeyHint extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: scheme.onSurface, width: 1.2),
-        boxShadow: hardShadow(context, 1.5),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Text(label, style: tabular.copyWith(fontSize: 11, color: scheme.onSurfaceVariant)),
     );
@@ -151,14 +150,17 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 12, left: 12, right: 12),
         child: DecoratedBox(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), boxShadow: hardShadow(context, 5)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: const [BoxShadow(color: Color(0x29000000), blurRadius: 24, offset: Offset(0, 10))],
+          ),
           child: Material(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: theme.colorScheme.onSurface, width: 2),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
             clipBehavior: Clip.antiAlias,
-            color: theme.colorScheme.surfaceContainerLow,
+            color: theme.colorScheme.surfaceContainerHigh,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: 560, maxHeight: size.height * 0.6),
               child: Column(

@@ -123,7 +123,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 ),
               ],
             ),
-            VerticalDivider(width: 2, thickness: 2, color: Theme.of(context).colorScheme.onSurface),
+            const VerticalDivider(width: 1),
             Expanded(child: shell),
           ],
         ),

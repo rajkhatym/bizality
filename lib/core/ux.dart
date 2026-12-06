@@ -11,8 +11,8 @@ import 'theme.dart';
 // ---------------------------------------------------------------------------
 // Namba za upana sawa (tabular): bei, saa na hesabu hazitikisiki zikibadilika.
 // ---------------------------------------------------------------------------
-// Fonti ya mono (kama risiti ya mashine): kila tarakimu ina upana sawa.
-const tabular = TextStyle(fontFamily: mono, fontFeatures: [FontFeature.tabularFigures()]);
+// Namba kwa serif ya kawaida (kama kitabu), kila tarakimu ikiwa na upana sawa.
+const tabular = TextStyle(fontFamily: serif, fontFeatures: [FontFeature.tabularFigures()]);
 
 /// Namba za upana sawa ndani ya maandishi ya kawaida (sans), kwa sentensi ndefu.
 const tabularSans = TextStyle(fontFamily: sans, fontFeatures: [FontFeature.tabularFigures()]);
@@ -336,24 +336,18 @@ Future<void> undoable(
 }
 
 // ---------------------------------------------------------------------------
-// Tactile print: karatasi, wino, vivuli vigumu na vitufe vinavyobonyea.
+// Warm editorial: ukurasa wa daftari, na kalamu ya wino kwa maelezo binafsi.
 // ---------------------------------------------------------------------------
 
-/// Kivuli kigumu cha "karatasi juu ya karatasi" (hakuna blur).
-List<BoxShadow> hardShadow(BuildContext context, [double d = 3]) => [
-  BoxShadow(color: Tone.of(context).shadow, offset: Offset(d, d)),
-];
-
-/// Kadi ya karatasi: mpaka wa wino na kivuli kigumu.
-class PrintBox extends StatelessWidget {
-  const PrintBox({
+/// Kadi ya daftari: weupe, mstari hafifu, bila kivuli.
+class NoteCard extends StatelessWidget {
+  const NoteCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin = EdgeInsets.zero,
     this.color,
-    this.radius = 8,
-    this.lift = 3,
+    this.radius = 10,
   });
 
   final Widget child;
@@ -361,7 +355,6 @@ class PrintBox extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   final Color? color;
   final double radius;
-  final double lift;
 
   @override
   Widget build(BuildContext context) {
@@ -372,25 +365,24 @@ class PrintBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? t.card,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: t.ink, width: 1.5),
-        boxShadow: lift == 0 ? null : hardShadow(context, lift),
+        border: Border.all(color: t.line),
       ),
       child: child,
     );
   }
 }
 
-/// Kitufe cha karatasi: kinakaa juu ya kivuli chake, na ukibonyeza kinashuka
-/// ndani ya kivuli (kama kubonyeza kadi mezani). Kinafanya kazi kwa kibodi pia.
-class PrintButton extends StatefulWidget {
-  const PrintButton({
+/// Kitufe tulivu cha daftari: wino juu ya weupe (au kinyume). Kikibonyezwa
+/// kinashuka kidogo (scale) na kurudi; kinafanya kazi kwa kibodi pia.
+class NoteButton extends StatefulWidget {
+  const NoteButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
     this.filled = true,
     this.expand = false,
-    this.height = 52,
+    this.height = 46,
   });
 
   final String label;
@@ -401,30 +393,28 @@ class PrintButton extends StatefulWidget {
   final double height;
 
   @override
-  State<PrintButton> createState() => _PrintButtonState();
+  State<NoteButton> createState() => _NoteButtonState();
 }
 
-class _PrintButtonState extends State<PrintButton> {
+class _NoteButtonState extends State<NoteButton> {
   bool _down = false;
-  static const _lift = 3.0;
 
   @override
   Widget build(BuildContext context) {
     final t = Tone.of(context);
     final enabled = widget.onPressed != null;
-    final bg = !enabled ? t.subtle : (widget.filled ? t.accent : t.card);
-    final fg = !enabled ? t.muted : (widget.filled ? t.onAccent : t.ink);
-    final pressed = _down && enabled;
+    final bg = !enabled ? t.hover : (widget.filled ? t.ink : t.bg);
+    final fg = !enabled ? t.faint : (widget.filled ? t.bg : t.ink);
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (widget.icon != null) ...[Icon(widget.icon, size: 20, color: fg), const SizedBox(width: 8)],
+        if (widget.icon != null) ...[Icon(widget.icon, size: 18, color: fg), const SizedBox(width: 8)],
         Flexible(
           child: Text(
             widget.label,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 15, letterSpacing: 0.1),
+            style: TextStyle(fontFamily: sans, color: fg, fontWeight: FontWeight.w500, fontSize: 14.5),
           ),
         ),
       ],
@@ -432,29 +422,29 @@ class _PrintButtonState extends State<PrintButton> {
     return Semantics(
       button: true,
       enabled: enabled,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 70),
+      child: AnimatedScale(
+        scale: _down && enabled ? 0.97 : 1,
+        duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
-        height: widget.height,
-        transform: Matrix4.translationValues(pressed ? _lift : 0, pressed ? _lift : 0, 0),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: enabled ? t.ink : t.muted, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: enabled ? t.shadow : Colors.transparent,
-              offset: Offset(pressed ? 0 : _lift, pressed ? 0 : _lift),
+        child: Container(
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(8),
+            border: widget.filled && enabled ? null : Border.all(color: t.line),
+            boxShadow: widget.filled && enabled
+                ? const [BoxShadow(color: Color(0x1F000000), blurRadius: 6, offset: Offset(0, 2))]
+                : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: widget.onPressed,
+              onHighlightChanged: (v) => setState(() => _down = v),
+              borderRadius: BorderRadius.circular(8),
+              hoverColor: (widget.filled ? t.bg : t.ink).withValues(alpha: 0.06),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: content),
             ),
-          ],
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: widget.onPressed,
-            onHighlightChanged: (v) => setState(() => _down = v),
-            borderRadius: BorderRadius.circular(6),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: content),
           ),
         ),
       ),
@@ -462,56 +452,77 @@ class _PrintButtonState extends State<PrintButton> {
   }
 }
 
-/// Mstari wa kukata (perforation), kama kati ya risiti mbili.
-class DashedRule extends StatelessWidget {
-  const DashedRule({super.key, this.indent = 0, this.color});
+/// Mstari hafifu wa daftari.
+class NoteRule extends StatelessWidget {
+  const NoteRule({super.key, this.indent = 0, this.color});
   final double indent;
   final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: indent),
-    child: CustomPaint(size: const Size(double.infinity, 1), painter: _Dashes(color ?? Tone.of(context).rule)),
+    child: Container(height: 1, color: color ?? Tone.of(context).line),
   );
 }
 
-class _Dashes extends CustomPainter {
-  _Dashes(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 1.2;
-    for (double x = 0; x < size.width; x += 7) {
-      canvas.drawLine(Offset(x, 0.5), Offset((x + 3.5).clamp(0, size.width), 0.5), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Dashes old) => old.color != color;
-}
-
-/// Chembe za karatasi juu ya app nzima (haizuii kugusa).
-class PaperGrain extends StatelessWidget {
-  const PaperGrain({super.key});
+/// Mwandiko wa kalamu: kwa maelezo binafsi na taarifa za kuangazia
+/// (tarehe ya leo, maelezo ya order, tahadhari), si kwa maandishi yote.
+class Hand extends StatelessWidget {
+  const Hand(this.text, {super.key, this.size = 20, this.color, this.red = false, this.textAlign, this.maxLines});
+  final String text;
+  final double size;
+  final Color? color;
+  final bool red;
+  final TextAlign? textAlign;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
     final t = Tone.of(context);
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: const AssetImage('assets/textures/paper-grain.png'),
-            repeat: ImageRepeat.repeat,
-            scale: 2,
-            opacity: t.grain,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
+    return Text(
+      text,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: hand,
+        fontSize: size,
+        height: 1.1,
+        fontWeight: FontWeight.w500,
+        color: color ?? (red ? t.redPen : t.pen),
       ),
     );
   }
+}
+
+/// Highlighter ya kalamu nyuma ya maandishi: mstari mpana, umeinama kidogo,
+/// unaofunika nusu ya chini ya herufi (kama kupigia mstari kwa marker).
+class Marker extends StatelessWidget {
+  const Marker({super.key, required this.child, this.color});
+  final Widget child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _MarkerPainter(color ?? Tone.of(context).marker), child: child);
+}
+
+class _MarkerPainter extends CustomPainter {
+  _MarkerPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height;
+    final path = Path()
+      ..moveTo(-4, h * 0.50)
+      ..quadraticBezierTo(size.width * 0.5, h * 0.44, size.width + 5, h * 0.47)
+      ..lineTo(size.width + 3, h * 0.92)
+      ..quadraticBezierTo(size.width * 0.5, h * 0.98, -3, h * 0.95)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_MarkerPainter old) => old.color != color;
 }

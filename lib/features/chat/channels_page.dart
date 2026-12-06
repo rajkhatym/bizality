@@ -32,7 +32,7 @@ class ChannelsPage extends ConsumerWidget {
         ],
       ),
       floatingActionButton: me?.isAdmin == true
-          ? PrintButton(icon: Icons.add, label: 'Channel mpya', onPressed: () => _createChannel(context))
+          ? NoteButton(icon: Icons.add, label: 'Channel mpya', onPressed: () => _createChannel(context))
           : null,
       body: channels.when(
         loading: () => const SkeletonList(rows: 4, leading: 48, square: true),
@@ -42,7 +42,7 @@ class ChannelsPage extends ConsumerWidget {
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const DashedRule(indent: 16),
+                separatorBuilder: (_, _) => const NoteRule(indent: 16),
                 itemBuilder: (_, i) {
                   final c = list[i];
                   final m = last[c.id];
@@ -64,9 +64,7 @@ class ChannelsPage extends ConsumerWidget {
                             height: 48,
                             decoration: BoxDecoration(
                               color: scheme.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: scheme.onSurface, width: 1.5),
-                              boxShadow: hardShadow(context, 2),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Center(
                               child: Text(
@@ -74,8 +72,8 @@ class ChannelsPage extends ConsumerWidget {
                                 style: TextStyle(
                                   fontFamily: serif,
                                   fontSize: 24,
-                                  fontWeight: FontWeight.w600,
-                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w400,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
                             ),

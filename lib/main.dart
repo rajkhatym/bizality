@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config.dart';
 import 'core/theme.dart';
-import 'core/ux.dart';
 import 'demo/demo_data.dart';
 import 'router.dart';
 
@@ -40,13 +39,6 @@ class OfisiApp extends ConsumerWidget {
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
-      // Chembe za karatasi juu ya kila skrini (mtindo wa tactile print).
-      builder: (context, child) => Stack(
-        children: [
-          if (child != null) child,
-          const Positioned.fill(child: PaperGrain()),
-        ],
-      ),
     );
   }
 }

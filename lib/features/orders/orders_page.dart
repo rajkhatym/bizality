@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/format.dart';
-import '../../core/theme.dart';
 import '../../core/ux.dart';
 import '../../data/providers.dart';
 import '../../models/order.dart';
@@ -70,7 +70,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
           ),
         ),
         floatingActionButton: role == Role.admin
-            ? PrintButton(icon: Icons.add, label: 'Order mpya', onPressed: () => context.go('/orders/new'))
+            ? NoteButton(icon: Icons.add, label: 'Order mpya', onPressed: () => context.go('/orders/new'))
             : null,
         body: orders.when(
           loading: () => const SkeletonCards(),
@@ -84,7 +84,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                   children: [
                     _Summary(all: all),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                       child: Row(
                         children: [
                           Expanded(
@@ -156,38 +156,36 @@ class _Summary extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
+    // Kama kufungua ukurasa wa shajara: tarehe kwa kalamu, idadi ya leo
+    // imepigiwa marker, na tahadhari kwa kalamu nyekundu.
+    final date = DateFormat('EEEE, d MMMM', 'sw').format(today);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${todays.length}',
-            style: t.displaySmall?.merge(tabular).copyWith(fontWeight: FontWeight.w500, height: 1, letterSpacing: -1.5),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('orders leo', style: t.titleMedium?.copyWith(fontFamily: serif, fontSize: 18)),
-                const SizedBox(height: 2),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: '$completed zimekamilika · ${tsh(value)}'),
-                      if (smsFailed > 0)
-                        TextSpan(
-                          text: ' · $smsFailed SMS zimeshindwa',
-                          style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
-                        ),
-                    ],
-                  ),
-                  style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
+          Hand(date, size: 24),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Marker(
+                child: Text(
+                  '${todays.length}',
+                  style: t.displaySmall?.merge(tabular).copyWith(fontSize: 46, height: 1, fontWeight: FontWeight.w500),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Text('orders leo', style: t.headlineSmall?.copyWith(fontSize: 24)),
+            ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            '$completed zimekamilika · ${tsh(value)}',
+            style: t.bodyMedium?.merge(tabularSans).copyWith(color: muted),
+          ),
+          if (smsFailed > 0) ...[const SizedBox(height: 4), Hand('$smsFailed SMS zimeshindwa', red: true, size: 21)],
         ],
       ),
     );
@@ -205,26 +203,26 @@ class _OrderList extends ConsumerWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: BalancedText(empty, textAlign: TextAlign.center),
+          child: Hand(empty, size: 24, textAlign: TextAlign.center),
         ),
       );
     }
     final profiles = ref.watch(profilesProvider).value ?? const <String, Profile>{};
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final small = theme.textTheme.bodySmall?.merge(tabular).copyWith(color: muted);
-    // Minimalist: orodha tambarare, mistari myembamba kati ya orders, hakuna kadi.
+    final small = theme.textTheme.bodySmall?.merge(tabularSans).copyWith(color: theme.colorScheme.outline);
+    // Kama orodha kwenye daftari: mistari hafifu kati ya orders, hakuna kadi.
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 96),
       itemCount: orders.length,
-      separatorBuilder: (_, _) => const DashedRule(indent: 16),
+      separatorBuilder: (_, _) => const NoteRule(indent: 20),
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
         return InkWell(
           onTap: () => context.go('/orders/${o.id}'),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -236,16 +234,11 @@ class _OrderList extends ConsumerWidget {
                       child: Text(
                         o.customerName,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: serif,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                        ),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(tsh(o.amount), style: tabular.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(tsh(o.amount), style: tabular.copyWith(fontSize: 18, fontWeight: FontWeight.w500)),
                   ],
                 ),
                 const SizedBox(height: 3),

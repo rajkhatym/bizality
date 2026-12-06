@@ -1,114 +1,121 @@
 import 'package:flutter/material.dart';
 
-const brand = Color(0xFF4A154B); // zambarau ya Bizality: rangi moja ya wino (spot colour)
+const brand = Color(0xFF4A154B); // zambarau ya Bizality: wino wa kalamu, kwa uangalifu
 
-const serif = 'Fraunces'; // vichwa, kama gazeti/kitabu
-const sans = 'IBMPlexSans'; // maandishi ya kawaida
-const mono = 'IBMPlexMono'; // bei, namba, saa: kama risiti ya mashine
+const serif = 'Newsreader'; // vichwa na namba: serif ya kawaida ya kitabu
+const sans = 'Inter'; // maandishi ya kawaida, safi kama Notion
+const hand = 'Caveat'; // mwandiko wa kalamu: kuangazia taarifa maalum
 
-/// Mtindo wa "tactile print": karatasi, wino na rangi moja ya riso.
+/// Mtindo wa "warm editorial": ukurasa safi wa daftari, weusi juu ya weupe
+/// wenye joto, mistari hafifu, na kalamu ya wino kwa maelezo binafsi.
 class Tone {
   const Tone({
     required this.bg,
+    required this.side,
     required this.card,
-    required this.subtle,
+    required this.hover,
+    required this.line,
     required this.ink,
     required this.muted,
-    required this.rule,
-    required this.accent,
-    required this.onAccent,
-    required this.accentSoft,
-    required this.shadow,
-    required this.grain,
+    required this.faint,
+    required this.pen,
+    required this.redPen,
+    required this.marker,
+    required this.mine,
   });
 
-  final Color bg; // karatasi ya ukurasa
-  final Color card; // karatasi nyeupe zaidi (kadi, viputo)
-  final Color subtle; // karatasi iliyokolea (sehemu za kuandika)
-  final Color ink; // maandishi, mipaka na vivuli vigumu
-  final Color muted; // wino uliofifia
-  final Color rule; // mistari ya kukata (perforation)
-  final Color accent; // wino wa zambarau
-  final Color onAccent;
-  final Color accentSoft; // zambarau iliyochapishwa hafifu
-  final Color shadow; // kivuli kigumu (bila blur)
-  final double grain; // uzito wa chembe za karatasi
+  final Color bg; // ukurasa
+  final Color side; // pembeni (sidebar), kama Notion
+  final Color card; // kadi/viputo vya wengine
+  final Color hover; // sehemu za kuandika, kilichochaguliwa
+  final Color line; // mistari hafifu ya daftari
+  final Color ink; // maandishi makuu
+  final Color muted; // maandishi ya pili
+  final Color faint; // vidokezo, saa
+  final Color pen; // wino wa kalamu (mwandiko)
+  final Color redPen; // kalamu nyekundu: tahadhari
+  final Color marker; // rangi ya highlighter nyuma ya maandishi
+  final Color mine; // viputo vyako
 
   static const light = Tone(
-    bg: Color(0xFFF1EBDD),
-    card: Color(0xFFFBF7EE),
-    subtle: Color(0xFFE8E0CE),
-    ink: Color(0xFF1E1B17),
-    muted: Color(0xFF6A6256),
-    rule: Color(0x591E1B17),
-    accent: brand,
-    onAccent: Color(0xFFFBF7EE),
-    accentSoft: Color(0xFFE5D7E3),
-    shadow: Color(0xFF1E1B17),
-    grain: 0.55,
+    bg: Color(0xFFFFFFFF),
+    side: Color(0xFFF7F6F3),
+    card: Color(0xFFFFFFFF),
+    hover: Color(0xFFF1F0EC),
+    line: Color(0xFFE9E8E4),
+    ink: Color(0xFF2F2D29),
+    muted: Color(0xFF6F6C66),
+    faint: Color(0xFF9B9890),
+    pen: Color(0xFF5B2A6E),
+    redPen: Color(0xFFB4372B),
+    marker: Color(0xFFFCEFA6),
+    mine: Color(0xFFF4EFE7),
   );
 
   static const dark = Tone(
-    bg: Color(0xFF1A1815),
-    card: Color(0xFF24211D),
-    subtle: Color(0xFF2E2A24),
-    ink: Color(0xFFEEE6D4),
-    muted: Color(0xFFA69C8B),
-    rule: Color(0x59EEE6D4),
-    accent: Color(0xFFD8B4E4),
-    onAccent: Color(0xFF1E1220),
-    accentSoft: Color(0xFF3A2B3C),
-    shadow: Color(0xFF000000),
-    grain: 0.35,
+    bg: Color(0xFF191918),
+    side: Color(0xFF202020),
+    card: Color(0xFF202020),
+    hover: Color(0xFF2A2A28),
+    line: Color(0xFF2F2F2D),
+    ink: Color(0xFFE6E4DF),
+    muted: Color(0xFFA5A29B),
+    faint: Color(0xFF7D7A74),
+    pen: Color(0xFFD4B0E2),
+    redPen: Color(0xFFF08A7E),
+    marker: Color(0xFF5A4A16),
+    mine: Color(0xFF2C2925),
   );
 
   static Tone of(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
 
-RoundedRectangleBorder _cut(double r, [BorderSide side = BorderSide.none]) =>
+RoundedRectangleBorder _r(double r, [BorderSide side = BorderSide.none]) =>
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(r), side: side);
 
 ThemeData buildTheme(Brightness b) {
   final t = b == Brightness.dark ? Tone.dark : Tone.light;
-  final inkLine = BorderSide(color: t.ink, width: 1.5);
+  final hairline = BorderSide(color: t.line);
   final scheme = ColorScheme.fromSeed(seedColor: brand, brightness: b).copyWith(
-    primary: t.accent,
-    onPrimary: t.onAccent,
-    primaryContainer: t.accentSoft,
+    // "Weusi juu ya weupe": kitufe kikuu ni wino, si rangi.
+    primary: t.ink,
+    onPrimary: t.bg,
+    primaryContainer: t.hover,
     onPrimaryContainer: t.ink,
-    secondaryContainer: t.subtle,
+    secondary: t.pen,
+    secondaryContainer: t.hover,
     onSecondaryContainer: t.ink,
     surface: t.bg,
     onSurface: t.ink,
     onSurfaceVariant: t.muted,
-    surfaceContainerLowest: t.card,
-    surfaceContainerLow: t.card,
-    surfaceContainer: t.card,
+    surfaceContainerLowest: t.bg,
+    surfaceContainerLow: t.side,
+    surfaceContainer: t.side,
     surfaceContainerHigh: t.card,
-    surfaceContainerHighest: t.subtle,
-    outline: t.ink,
-    outlineVariant: t.rule,
+    surfaceContainerHighest: t.hover,
+    outline: t.faint,
+    outlineVariant: t.line,
+    error: t.redPen,
     surfaceTint: Colors.transparent,
-    shadow: t.shadow,
   );
 
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: b, fontFamily: sans);
-  TextStyle? head(TextStyle? s, {double? size, FontWeight w = FontWeight.w600}) =>
-      s?.copyWith(fontFamily: serif, fontWeight: w, fontSize: size, letterSpacing: -0.3, color: t.ink);
+  TextStyle? head(TextStyle? s, double size, [FontWeight w = FontWeight.w500]) =>
+      s?.copyWith(fontFamily: serif, fontSize: size, fontWeight: w, letterSpacing: -0.2, height: 1.15, color: t.ink);
   final text = base.textTheme
       .apply(bodyColor: t.ink, displayColor: t.ink, fontFamily: sans)
       .copyWith(
-        displaySmall: head(base.textTheme.displaySmall),
-        headlineMedium: head(base.textTheme.headlineMedium),
-        headlineSmall: head(base.textTheme.headlineSmall),
-        titleLarge: head(base.textTheme.titleLarge, size: 22),
+        displaySmall: head(base.textTheme.displaySmall, 40),
+        headlineMedium: head(base.textTheme.headlineMedium, 32),
+        headlineSmall: head(base.textTheme.headlineSmall, 26),
+        titleLarge: head(base.textTheme.titleLarge, 22),
         titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: t.ink),
       );
   final button = ButtonStyle(
-    shape: WidgetStatePropertyAll(_cut(6, inkLine)),
+    shape: WidgetStatePropertyAll(_r(6)),
     elevation: const WidgetStatePropertyAll(0),
-    minimumSize: const WidgetStatePropertyAll(Size(48, 48)), // eneo la kugusa >= 48px
-    textStyle: const WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+    minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
+    textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: sans, fontWeight: FontWeight.w500, fontSize: 14.5)),
   );
 
   return base.copyWith(
@@ -116,10 +123,9 @@ ThemeData buildTheme(Brightness b) {
     canvasColor: t.bg,
     textTheme: text,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    splashFactory: NoSplash.splashFactory, // karatasi haina "ripple"; vitufe vinabonyea badala yake
-    highlightColor: t.ink.withValues(alpha: 0.06),
-    hoverColor: t.ink.withValues(alpha: 0.04),
-    // Kichwa cha ukurasa kama gazeti: serif, na mstari mzito chini.
+    splashFactory: NoSplash.splashFactory, // hover/press ya kimya, kama Notion
+    highlightColor: t.hover,
+    hoverColor: t.hover.withValues(alpha: 0.7),
     appBarTheme: AppBarTheme(
       backgroundColor: t.bg,
       foregroundColor: t.ink,
@@ -127,13 +133,13 @@ ThemeData buildTheme(Brightness b) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false, // kichwa kushoto kwenye vifaa vyote (Mac huweka katikati)
-      shape: Border(bottom: BorderSide(color: t.ink, width: 2)),
+      shape: Border(bottom: hairline),
       titleTextStyle: TextStyle(
         fontFamily: serif,
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
+        fontSize: 26,
+        fontWeight: FontWeight.w500,
         color: t.ink,
-        letterSpacing: -0.4,
+        letterSpacing: -0.3,
       ),
     ),
     // Mabadiliko ya kurasa: Android = predictive back, iOS = swipe, web/desktop = fade.
@@ -146,126 +152,120 @@ ThemeData buildTheme(Brightness b) {
         TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
       },
     ),
-    dividerTheme: DividerThemeData(color: t.rule, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: t.card,
-      hintStyle: TextStyle(color: t.muted),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: inkLine),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: inkLine),
+      fillColor: t.side,
+      hintStyle: TextStyle(color: t.faint),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: hairline),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(6), borderSide: hairline),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: BorderSide(color: t.accent, width: 2),
+        borderSide: BorderSide(color: t.muted),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(6),
-        borderSide: BorderSide(color: scheme.error, width: 1.5),
+        borderSide: BorderSide(color: t.redPen),
       ),
     ),
     cardTheme: CardThemeData(
       color: t.card,
       elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: _cut(8, inkLine),
+      shape: _r(8, hairline),
     ),
     filledButtonTheme: FilledButtonThemeData(style: button),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: button.copyWith(
-        foregroundColor: WidgetStatePropertyAll(t.ink),
-        backgroundColor: WidgetStatePropertyAll(t.card),
-        side: WidgetStatePropertyAll(inkLine),
-      ),
+      style: button.copyWith(foregroundColor: WidgetStatePropertyAll(t.ink), side: WidgetStatePropertyAll(hairline)),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(style: button),
     textButtonTheme: TextButtonThemeData(
-      style: ButtonStyle(
-        foregroundColor: WidgetStatePropertyAll(t.ink),
-        shape: WidgetStatePropertyAll(_cut(6)),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
-        ),
-      ),
+      style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(t.muted), shape: WidgetStatePropertyAll(_r(6))),
     ),
-    iconButtonTheme: IconButtonThemeData(style: ButtonStyle(shape: WidgetStatePropertyAll(_cut(6)))),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(shape: WidgetStatePropertyAll(_r(6)), foregroundColor: WidgetStatePropertyAll(t.muted)),
+    ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        side: WidgetStatePropertyAll(inkLine),
-        shape: WidgetStatePropertyAll(_cut(6)),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? t.accentSoft : t.card,
-        ),
+        side: WidgetStatePropertyAll(hairline),
+        shape: WidgetStatePropertyAll(_r(6)),
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? t.hover : t.bg),
       ),
     ),
-    chipTheme: ChipThemeData(shape: _cut(4, inkLine), backgroundColor: t.card),
+    chipTheme: ChipThemeData(shape: _r(4), side: BorderSide.none, backgroundColor: t.hover),
     dialogTheme: DialogThemeData(
       backgroundColor: t.card,
-      elevation: 0,
-      shape: _cut(8, BorderSide(color: t.ink, width: 2)),
+      elevation: 8,
+      shadowColor: Colors.black26,
+      shape: _r(10, hairline),
+      titleTextStyle: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w500, color: t.ink),
     ),
     snackBarTheme: SnackBarThemeData(
-      shape: _cut(6),
+      shape: _r(6),
       behavior: SnackBarBehavior.floating,
-      elevation: 0,
+      elevation: 2,
       backgroundColor: t.ink,
       contentTextStyle: TextStyle(fontFamily: sans, color: t.bg, fontSize: 14),
-      actionTextColor: b == Brightness.dark ? brand : Tone.dark.accent,
+      actionTextColor: b == Brightness.dark ? brand : Tone.dark.pen,
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: t.card,
-      elevation: 0,
+      elevation: 8,
+      shadowColor: Colors.black26,
       showDragHandle: true, // shika na uvute chini kufunga
-      dragHandleColor: t.ink,
-      dragHandleSize: const Size(40, 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-        side: BorderSide(color: t.ink, width: 2),
-      ),
+      dragHandleColor: t.line,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
     ),
-    popupMenuTheme: PopupMenuThemeData(color: t.card, elevation: 0, shape: _cut(6, inkLine)),
+    popupMenuTheme: PopupMenuThemeData(
+      color: t.card,
+      elevation: 6,
+      shadowColor: Colors.black26,
+      shape: _r(8, hairline),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: t.bg,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      height: 66,
-      indicatorColor: t.accentSoft,
-      indicatorShape: _cut(6, BorderSide(color: t.ink, width: 1.2)),
+      height: 64,
+      indicatorColor: t.hover,
+      indicatorShape: _r(6),
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? t.ink : t.muted),
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? t.ink : t.faint),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontSize: 12,
-          color: s.contains(WidgetState.selected) ? t.ink : t.muted,
+          color: s.contains(WidgetState.selected) ? t.ink : t.faint,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: t.bg,
+      backgroundColor: t.side,
       elevation: 0,
-      indicatorColor: t.accentSoft,
-      indicatorShape: _cut(6, BorderSide(color: t.ink, width: 1.2)),
+      indicatorColor: t.hover,
+      indicatorShape: _r(6),
       selectedIconTheme: IconThemeData(color: t.ink),
-      unselectedIconTheme: IconThemeData(color: t.muted),
+      unselectedIconTheme: IconThemeData(color: t.faint),
       selectedLabelTextStyle: TextStyle(fontSize: 12, color: t.ink, fontWeight: FontWeight.w600),
-      unselectedLabelTextStyle: TextStyle(fontSize: 12, color: t.muted),
+      unselectedLabelTextStyle: TextStyle(fontSize: 12, color: t.faint),
     ),
     tabBarTheme: TabBarThemeData(
       labelColor: t.ink,
-      unselectedLabelColor: t.muted,
-      indicator: UnderlineTabIndicator(borderSide: BorderSide(color: t.accent, width: 3)),
+      unselectedLabelColor: t.faint,
+      indicator: UnderlineTabIndicator(borderSide: BorderSide(color: t.ink, width: 2)),
       indicatorSize: TabBarIndicatorSize.label,
       dividerColor: Colors.transparent,
-      labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+      labelStyle: const TextStyle(fontFamily: sans, fontWeight: FontWeight.w600, fontSize: 14),
+      unselectedLabelStyle: const TextStyle(fontFamily: sans, fontWeight: FontWeight.w400, fontSize: 14),
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
-    listTileTheme: ListTileThemeData(iconColor: t.muted, selectedColor: t.ink, selectedTileColor: t.accentSoft),
-    badgeTheme: BadgeThemeData(backgroundColor: const Color(0xFFD1432F), textColor: t.card),
+    listTileTheme: ListTileThemeData(iconColor: t.faint, selectedColor: t.ink, selectedTileColor: t.hover),
+    badgeTheme: BadgeThemeData(backgroundColor: t.redPen, textColor: Colors.white),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: t.ink),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(4)),
-      textStyle: TextStyle(color: t.bg, fontFamily: mono, fontSize: 12),
+      textStyle: TextStyle(color: t.bg, fontFamily: sans, fontSize: 12),
     ),
   );
 }

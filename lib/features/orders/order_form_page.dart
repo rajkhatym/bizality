@@ -201,7 +201,7 @@ class _OrderFormPageState extends ConsumerState<OrderFormPage> {
                     decoration: const InputDecoration(labelText: 'Maelezo ya ziada (si lazima)'),
                   ),
                   const SizedBox(height: 24),
-                  PrintButton(
+                  NoteButton(
                     expand: true,
                     icon: Icons.send,
                     label: widget.orderId == null ? 'Post order' : 'Hifadhi',

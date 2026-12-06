@@ -132,7 +132,7 @@ class _Info extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SelectableText(value, style: t.bodyLarge?.merge(tabularSans)),
-                if (hint != null) Text(hint, style: t.bodySmall?.copyWith(color: muted)),
+                if (hint != null) Hand(hint, size: 19),
               ],
             ),
           ),
@@ -144,20 +144,18 @@ class _Info extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PrintBox(
-          margin: const EdgeInsets.fromLTRB(12, 8, 15, 10),
+        NoteCard(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           padding: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(o.customerName, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    ),
+                    Expanded(child: Text(o.customerName, style: t.headlineSmall?.copyWith(fontSize: 28))),
                     const SizedBox(width: 8),
                     Hero(tag: 'order-status-${o.id}', child: StatusChip(o.status)),
                   ],
@@ -168,12 +166,15 @@ class _Info extends StatelessWidget {
                   style: t.bodySmall?.merge(tabularSans).copyWith(color: muted),
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  tsh(o.amount),
-                  style: t.headlineMedium?.merge(tabular).copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
+                // Kiasi kimepigiwa marker, kama ulivyoangazia kwenye daftari.
+                Marker(
+                  child: Text(
+                    tsh(o.amount),
+                    style: t.headlineMedium?.merge(tabular).copyWith(fontSize: 34, fontWeight: FontWeight.w500),
+                  ),
                 ),
                 const SizedBox(height: 10),
-                const DashedRule(),
+                const NoteRule(),
                 const SizedBox(height: 6),
                 fact(Icons.inventory_2, o.items),
                 fact(Icons.phone, o.customerPhone),
@@ -181,15 +182,27 @@ class _Info extends StatelessWidget {
                   o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.place,
                   o.destination.isEmpty ? '-' : o.destination,
                 ),
-                if (o.notes.isNotEmpty) fact(Icons.notes, o.notes),
                 if (worker != null) fact(Icons.badge, worker.displayName, hint: 'Anaishughulikia'),
+                // Maelezo ya admin yanaonekana kama yameandikwa kwa kalamu pembeni.
+                if (o.notes.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.edit_note, size: 22, color: Tone.of(context).pen),
+                        const SizedBox(width: 10),
+                        Expanded(child: Hand(o.notes, size: 22)),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
         ),
         if (o.status == OrderStatus.shipped)
-          PrintBox(
-            margin: const EdgeInsets.fromLTRB(12, 8, 15, 10),
+          NoteCard(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             padding: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -208,10 +221,7 @@ class _Info extends StatelessWidget {
                     style: t.bodyMedium?.copyWith(color: muted),
                   ),
                   if (o.smsStatus == SmsStatus.failed && o.smsError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(o.smsError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                    ),
+                    Padding(padding: const EdgeInsets.only(top: 6), child: Hand(o.smsError!, red: true, size: 19)),
                   if (o.receiptPath != null) ...[
                     const SizedBox(height: 12),
                     AttachmentImage(bucket: 'receipts', path: o.receiptPath!, thumb: o.receiptThumb, maxHeight: 320),
@@ -335,7 +345,7 @@ class _ActionButtonState extends State<_ActionButton> {
 
     // Hakuna spinner: kitendo kinaonekana mara moja (optimistic). _busy
     // inazuia tu kubonyeza mara mbili wakati dialog/sheet iko wazi.
-    return PrintButton(
+    return NoteButton(
       icon: icon,
       label: _busy && widget.action == OrderAction.sendSms ? 'Inatuma…' : label,
       filled: widget.primary,
@@ -449,7 +459,7 @@ class _ShipSheetState extends State<ShipSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            PrintButton(
+            NoteButton(
               filled: false,
               expand: true,
               icon: _receipt == null ? Icons.photo_camera : Icons.check_circle,
@@ -467,7 +477,7 @@ class _ShipSheetState extends State<ShipSheet> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
-            PrintButton(
+            NoteButton(
               expand: true,
               icon: Icons.send,
               label: _busy ? 'Inatuma…' : 'Tuma na mjulishe mteja',
@@ -547,7 +557,7 @@ class _ActivityState extends ConsumerState<_Activity> {
             title: Text(e.note),
             subtitle: Text(
               '${widget.profiles[e.userId]?.displayName ?? 'Mfumo'} · ${dateTime(e.createdAt)}',
-              style: tabular,
+              style: tabularSans,
             ),
           ),
         ),
@@ -560,7 +570,7 @@ class _ActivityState extends ConsumerState<_Activity> {
               widget.profiles[c.userId]?.displayName ?? 'Mtumiaji',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: Text('${c.body}\n${c.pending ? 'Inatumwa…' : dateTime(c.createdAt)}', style: tabular),
+            subtitle: Text('${c.body}\n${c.pending ? 'Inatumwa…' : dateTime(c.createdAt)}', style: tabularSans),
             isThreeLine: true,
           ),
         ),
@@ -571,12 +581,12 @@ class _ActivityState extends ConsumerState<_Activity> {
         const ListTile(
           title: Text(
             'Historia na mjadala',
-            style: TextStyle(fontFamily: serif, fontSize: 19, fontWeight: FontWeight.w600),
+            style: TextStyle(fontFamily: serif, fontSize: 22, fontWeight: FontWeight.w500),
           ),
         ),
         Expanded(
           child: items.isEmpty
-              ? const Center(child: Text('Bado hakuna historia wala maoni'))
+              ? const Center(child: Hand('Bado hakuna historia wala maoni', size: 22))
               : ListView(children: [for (final i in items) i.$2]),
         ),
         Padding(

@@ -61,10 +61,9 @@ class _LoginPageState extends State<LoginPage> {
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: PrintBox(
+            child: NoteCard(
               margin: const EdgeInsets.only(right: 4, bottom: 4),
               padding: EdgeInsets.zero,
-              lift: 5,
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 // AutofillGroup: kifaa (Google/iCloud Keychain, kivinjari) kinajaza
@@ -75,14 +74,18 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.forum_outlined, size: 40, color: Theme.of(context).colorScheme.primary),
+                        Icon(Icons.forum_outlined, size: 36, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         const SizedBox(height: 8),
                         Text(
                           AppConfig.appName,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        Text(_signUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti yako', textAlign: TextAlign.center),
+                        Hand(
+                          _signUp ? 'Fungua akaunti' : 'Ingia kwenye akaunti yako',
+                          size: 24,
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 24),
                         if (_signUp) ...[
                           TextFormField(
@@ -123,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
                           onFieldSubmitted: (_) => _submit(),
                         ),
                         const SizedBox(height: 20),
-                        PrintButton(
+                        NoteButton(
                           expand: true,
                           label: _busy ? 'Subiri…' : (_signUp ? 'Jisajili' : 'Ingia'),
                           onPressed: _busy ? null : _submit,

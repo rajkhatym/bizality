@@ -16,20 +16,16 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     // Minimalist: herufi za kwanza kwenye duara hafifu, bila rangi nyingi.
     final scheme = Theme.of(context).colorScheme;
-    // Duara la karatasi lenye mpaka wa wino na herufi za serif.
+    // Duara tulivu lenye herufi za serif, kama jina lililoandikwa kwenye daftari.
     return Container(
       width: radius * 2,
       height: radius * 2,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        shape: BoxShape.circle,
-        border: Border.all(color: scheme.onSurface, width: 1.2),
-      ),
+      decoration: BoxDecoration(color: scheme.surfaceContainerHighest, shape: BoxShape.circle),
       child: Text(
         initials(name),
         style: TextStyle(
-          fontFamily: 'Fraunces',
+          fontFamily: 'Newsreader',
           color: scheme.onSurface,
           fontSize: radius * 0.75,
           fontWeight: FontWeight.w600,
