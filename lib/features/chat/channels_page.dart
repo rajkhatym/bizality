@@ -81,7 +81,7 @@ class ChannelsPage extends ConsumerWidget {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    '#',
+                                    c.name.isEmpty ? '' : c.name.characters.first.toUpperCase(),
                                     style: TextStyle(
                                       fontFamily: serif,
                                       fontSize: 18,
@@ -152,7 +152,7 @@ class ChannelsPage extends ConsumerWidget {
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Jina (mfano: mauzo)', prefixText: '# '),
+              decoration: const InputDecoration(labelText: 'Jina (mfano: mauzo)'),
             ),
             const SizedBox(height: 12),
             TextField(

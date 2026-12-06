@@ -122,7 +122,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
                 ),
               ),
               child: Text(
-                '#',
+                (channel?.name ?? '').isEmpty ? '' : channel!.name.characters.first.toUpperCase(),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,

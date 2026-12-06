@@ -94,7 +94,7 @@ class _CommandMenuState extends ConsumerState<_CommandMenu> {
     ];
     final channels = [
       for (final c in ref.read(channelsProvider).value ?? const [])
-        _Item(Icons.tag, c.name, c.description.isEmpty ? 'Channel' : c.description, '/chat/${c.id}'),
+        _Item(Icons.forum_outlined, c.name, c.description.isEmpty ? 'Channel' : c.description, '/chat/${c.id}'),
     ];
     final orders = [
       for (final o in ref.read(visibleOrdersProvider).value ?? const [])
