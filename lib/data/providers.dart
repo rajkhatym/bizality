@@ -49,6 +49,23 @@ final messagesProvider = StreamProvider.autoDispose.family<List<Message>, int>((
       .map((rows) => rows.map(Message.fromMap).toList().reversed.toList());
 });
 
+/// Ujumbe wa mwisho wa kila channel (kwa orodha ya channels, kama WhatsApp).
+final lastMessagesProvider = StreamProvider<Map<int, Message>>((ref) {
+  return supa
+      .from('messages')
+      .stream(primaryKey: ['id'])
+      .order('created_at', ascending: false)
+      .limit(200)
+      .map((rows) {
+        final out = <int, Message>{};
+        for (final r in rows) {
+          final m = Message.fromMap(r);
+          out.putIfAbsent(m.channelId, () => m);
+        }
+        return out;
+      });
+});
+
 /// Orders ambazo mtumiaji anaruhusiwa kuona (RLS inachuja kwa role).
 final ordersProvider = StreamProvider<List<Order>>((ref) {
   final user = ref.watch(authUserProvider).value;

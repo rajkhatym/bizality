@@ -40,13 +40,14 @@ class RoleChip extends StatelessWidget {
       Role.shipping => Colors.orange,
       Role.staff => Colors.grey,
     };
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: color.withValues(alpha: dark ? 0.25 : 0.15),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(role.label, style: TextStyle(color: color.shade800, fontSize: 12)),
+      child: Text(role.label, style: TextStyle(color: dark ? color.shade200 : color.shade800, fontSize: 12)),
     );
   }
 }

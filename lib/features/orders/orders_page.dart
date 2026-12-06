@@ -37,16 +37,29 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
     final orders = ref.watch(ordersProvider);
     final role = me?.role ?? Role.staff;
 
+    final all = orders.value ?? const <Order>[];
+    final shown = all.where(_matches).toList();
+    final fresh = shown.where((o) => o.status == OrderStatus.newOrder).toList();
+    final active = shown
+        .where((o) => o.status == OrderStatus.accepted || o.status == OrderStatus.onTheWay)
+        .toList();
+    final done = shown.where((o) => o.status.isDone).toList();
+    String label(String name, int n) => n == 0 ? name : '$name ($n)';
+
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Orders'),
-          bottom: const TabBar(
+          bottom: TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
-            tabs: [Tab(text: 'Mpya'), Tab(text: 'Zinaendelea'), Tab(text: 'Zimekamilika')],
+            tabs: [
+              Tab(text: label('Mpya', fresh.length)),
+              Tab(text: label('Zinaendelea', active.length)),
+              const Tab(text: 'Zimekamilika'),
+            ],
           ),
         ),
         floatingActionButton: role == Role.admin
@@ -59,13 +72,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
         body: orders.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => ErrorView(e),
-          data: (all) {
-            final list = all.where(_matches).toList();
-            final fresh = list.where((o) => o.status == OrderStatus.newOrder).toList();
-            final active = list
-                .where((o) => o.status == OrderStatus.accepted || o.status == OrderStatus.onTheWay)
-                .toList();
-            final done = list.where((o) => o.status.isDone).toList();
+          data: (_) {
             return Column(children: [
               _Summary(all: all),
               Padding(
@@ -110,6 +117,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
   }
 }
 
+/// Muhtasari wa leo: namba moja kubwa, nyingine kama mstari mmoja.
 class _Summary extends StatelessWidget {
   const _Summary({required this.all});
   final List<Order> all;
@@ -123,34 +131,37 @@ class _Summary extends StatelessWidget {
     }
 
     final todays = all.where((o) => isToday(o.createdAt) && o.status != OrderStatus.cancelled).toList();
-    final completedToday = all.where((o) =>
-        (o.status == OrderStatus.delivered || o.status == OrderStatus.shipped) && isToday(o.updatedAt));
+    final completed = all
+        .where((o) =>
+            (o.status == OrderStatus.delivered || o.status == OrderStatus.shipped) && isToday(o.updatedAt))
+        .length;
     final value = todays.fold<double>(0, (a, o) => a + o.amount);
     final smsFailed = all.where((o) => o.smsStatus == SmsStatus.failed).length;
+    final t = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    Widget tile(String label, String value, IconData icon, [Color? color]) => SizedBox(
-          width: 150,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(height: 4),
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text('${todays.length}', style: t.displaySmall?.copyWith(fontWeight: FontWeight.w700, height: 1)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('orders leo', style: t.titleSmall),
+            const SizedBox(height: 2),
+            Text.rich(
+              TextSpan(children: [
+                TextSpan(text: '$completed zimekamilika · ${tsh(value)}'),
+                if (smsFailed > 0)
+                  TextSpan(
+                    text: ' · $smsFailed SMS zimeshindwa',
+                    style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w600),
+                  ),
               ]),
+              style: t.bodySmall?.copyWith(color: muted),
             ),
-          ),
-        );
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
-      child: Row(children: [
-        tile('Orders leo', '${todays.length}', Icons.receipt_long),
-        tile('Zimekamilika leo', '${completedToday.length}', Icons.check_circle, Colors.green),
-        tile('Thamani leo', tshShort(value), Icons.payments),
-        if (smsFailed > 0) tile('SMS zimeshindwa', '$smsFailed', Icons.sms_failed, Colors.red),
+          ]),
+        ),
       ]),
     );
   }
@@ -171,40 +182,46 @@ class _OrderList extends ConsumerWidget {
       itemBuilder: (_, i) {
         final o = orders[i];
         final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
+        final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+        final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: muted);
         return Card(
+          elevation: 0,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => context.go('/orders/${o.id}'),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('#${o.id}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(o.customerName,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
                   const SizedBox(width: 8),
-                  Icon(o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.two_wheeler,
-                      size: 16),
-                  const SizedBox(width: 4),
-                  Text(o.deliveryType.label),
-                  const Spacer(),
                   StatusChip(o.status),
                 ]),
-                const SizedBox(height: 6),
-                Text(o.customerName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                Text(o.items, maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
+                Text(o.items, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: muted)),
+                const SizedBox(height: 10),
                 Row(children: [
-                  const Icon(Icons.place, size: 14),
-                  const SizedBox(width: 2),
+                  Icon(o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.two_wheeler,
+                      size: 16, color: muted),
+                  const SizedBox(width: 6),
                   Expanded(child: Text(o.destination, overflow: TextOverflow.ellipsis)),
-                  Text(tsh(o.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 8),
+                  Text(tsh(o.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 4),
                 Row(children: [
-                  Text(dateTime(o.createdAt), style: Theme.of(context).textTheme.bodySmall),
-                  if (worker != null) ...[
-                    const SizedBox(width: 8),
-                    Text('• ${worker.displayName}', style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      ['#${o.id}', dateTime(o.createdAt), if (worker != null) worker.displayName].join(' · '),
+                      overflow: TextOverflow.ellipsis,
+                      style: small,
+                    ),
+                  ),
                   if (o.smsStatus != null) SmsChip(o.smsStatus!),
                 ]),
               ]),

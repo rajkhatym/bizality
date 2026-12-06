@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/format.dart';
 import '../../core/supa.dart';
 import '../../data/providers.dart';
 import '../../data/repo.dart';
@@ -14,8 +15,10 @@ class ChannelsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(myProfileProvider);
     final channels = ref.watch(channelsProvider);
+    final last = ref.watch(lastMessagesProvider).value ?? const {};
+    final profiles = ref.watch(profilesProvider).value ?? const {};
     return Scaffold(
-      appBar: AppBar(title: const Text('Channels')),
+      appBar: AppBar(title: const Text('Chat')),
       floatingActionButton: me?.isAdmin == true
           ? FloatingActionButton.extended(
               onPressed: () => _createChannel(context),
@@ -29,16 +32,57 @@ class ChannelsPage extends ConsumerWidget {
         data: (list) => list.isEmpty
             ? const Center(child: Text('Hakuna channel bado'))
             : ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 itemCount: list.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
+                separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
                 itemBuilder: (_, i) {
                   final c = list[i];
-                  return ListTile(
-                    leading: const CircleAvatar(child: Text('#')),
-                    title: Text('# ${c.name}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: c.description.isEmpty ? null : Text(c.description),
-                    trailing: const Icon(Icons.chevron_right),
+                  final m = last[c.id];
+                  final who = m == null
+                      ? null
+                      : (m.userId == me?.id ? 'Wewe' : profiles[m.userId]?.displayName.split(' ').first);
+                  final preview = m == null
+                      ? (c.description.isEmpty ? 'Hakuna ujumbe bado' : c.description)
+                      : '$who: ${m.body.isEmpty ? '📷 Picha' : m.body}';
+                  final scheme = Theme.of(context).colorScheme;
+                  return InkWell(
                     onTap: () => context.go('/chat/${c.id}'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      child: Row(children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: scheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(Icons.tag, color: scheme.onPrimaryContainer),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Expanded(
+                                child: Text(c.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                              ),
+                              if (m != null)
+                                Text(
+                                  dayLabel(m.createdAt) == 'Leo' ? timeOnly(m.createdAt) : dayLabel(m.createdAt),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                            ]),
+                            const SizedBox(height: 3),
+                            Text(preview,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: scheme.onSurfaceVariant)),
+                          ]),
+                        ),
+                      ]),
+                    ),
                   );
                 },
               ),

@@ -30,9 +30,9 @@ final _channels = [
   const Channel(id: 3, name: 'mikoani', description: 'Mizigo ya mikoani'),
 ];
 
-Message _m(int id, String user, String body, int ago, {int? order, String? img}) => Message(
+Message _m(int id, String user, String body, int ago, {int? order, String? img, int channel = 1}) => Message(
       id: id,
-      channelId: 1,
+      channelId: channel,
       userId: user,
       body: body,
       orderId: order ?? Message.findOrderRef(body),
@@ -49,6 +49,10 @@ final _messages = [
   _m(6, 'u3', 'Mzigo wa Mwanza #106 umepakiwa kwenye basi la Shabiby, risiti nimeambatisha na mteja ameshapata SMS ✅', 40, img: 'u3/risiti.png'),
   _m(7, 'u1', 'Kazi nzuri Asha! 🎉', 38),
   _m(8, 'u5', 'Order mpya #107 ya Mbezi naichukua baada ya hii.', 5),
+  _m(9, 'u2', 'Pikipiki imejaa mafuta, tayari kwa safari za mchana.', 180, channel: 2),
+  _m(10, 'u5', 'Nimefika Mbezi, namsubiri mteja ashuke.', 12, channel: 2),
+  _m(11, 'u3', 'Basi la Dodoma linaondoka saa 1 asubuhi kesho.', 220, channel: 3),
+  _m(12, 'u3', 'Mizigo 3 ya Mwanza imepakiwa, risiti zimeshatumwa.', 35, channel: 3),
 ];
 
 Order _o(int id, String name, String phone, String items, double amount, DeliveryType t, String place,
@@ -137,7 +141,14 @@ List<Override> demoOverrides() => [
       profilesProvider.overrideWith((ref) => Stream.value({for (final p in _people) p.id: p})),
       myProfileProvider.overrideWithValue(demoMe),
       channelsProvider.overrideWith((ref) => Stream.value(_channels)),
-      messagesProvider.overrideWith((ref, id) => Stream.value(id == 1 ? _messages : const [])),
+      messagesProvider.overrideWith((ref, id) => Stream.value(_messages.where((m) => m.channelId == id).toList())),
+      lastMessagesProvider.overrideWith((ref) {
+        final out = <int, Message>{};
+        for (final m in _messages.reversed) {
+          out.putIfAbsent(m.channelId, () => m);
+        }
+        return Stream.value(out);
+      }),
       ordersProvider.overrideWith((ref) => Stream.value(_orders.where((o) => switch (demoMe.role) {
             Role.delivery => o.deliveryType == DeliveryType.mjini,
             Role.shipping => o.deliveryType == DeliveryType.mkoani,

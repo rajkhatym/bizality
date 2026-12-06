@@ -17,22 +17,59 @@ class OrderDetailPage extends ConsumerWidget {
   const OrderDetailPage({super.key, required this.orderId});
   final int orderId;
 
+  static const _menuActions = {OrderAction.edit, OrderAction.cancel};
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderProvider(orderId));
     final me = ref.watch(myProfileProvider);
     final profiles = ref.watch(profilesProvider).value ?? const <String, Profile>{};
+    final o = order.value;
+    final actions = o?.actionsFor(me?.role ?? Role.staff) ?? const <OrderAction>[];
+    final main = actions.where((a) => !_menuActions.contains(a)).toList();
+    final menu = actions.where(_menuActions.contains).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Order #$orderId')),
+      appBar: AppBar(
+        title: Text('Order #$orderId'),
+        actions: [
+          if (o != null && menu.isNotEmpty)
+            PopupMenuButton<OrderAction>(
+              onSelected: (a) => runOrderAction(context, o, a),
+              itemBuilder: (_) => [
+                for (final a in menu)
+                  PopupMenuItem(
+                    value: a,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(actionLook(a).$1),
+                      title: Text(actionLook(a).$2),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+      bottomNavigationBar: o == null || main.isEmpty
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Row(children: [
+                  for (var i = 0; i < main.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(flex: i == 0 ? 3 : 2, child: _ActionButton(order: o, action: main[i], primary: i == 0)),
+                  ],
+                ]),
+              ),
+            ),
       body: order.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(e),
         data: (o) {
           if (o == null) return const Center(child: Text('Order haipo au huna ruhusa ya kuiona'));
-          final actions = o.actionsFor(me?.role ?? Role.staff);
           final wide = MediaQuery.sizeOf(context).width >= 900;
-          final info = _Info(order: o, profiles: profiles, actions: actions);
+          final info = _Info(order: o, profiles: profiles);
           final activity = _Activity(orderId: o.id, profiles: profiles);
           if (wide) {
             return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -52,84 +89,159 @@ class OrderDetailPage extends ConsumerWidget {
 }
 
 class _Info extends StatelessWidget {
-  const _Info({required this.order, required this.profiles, required this.actions});
+  const _Info({required this.order, required this.profiles});
   final Order order;
   final Map<String, Profile> profiles;
-  final List<OrderAction> actions;
 
   @override
   Widget build(BuildContext context) {
     final o = order;
     final t = Theme.of(context).textTheme;
-    Widget row(IconData i, String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    Widget fact(IconData i, String value, {String? hint}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(i, size: 18),
-            const SizedBox(width: 8),
-            SizedBox(width: 90, child: Text(label, style: t.bodySmall)),
-            Expanded(child: SelectableText(value)),
+            Icon(i, size: 20, color: muted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SelectableText(value, style: t.bodyLarge),
+                if (hint != null) Text(hint, style: t.bodySmall?.copyWith(color: muted)),
+              ]),
+            ),
           ]),
         );
 
+    final worker = o.assignedTo == null ? null : profiles[o.assignedTo!];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Card(
+        elevation: 0,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(o.customerName, style: t.titleLarge)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Text(o.customerName, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w600))),
+              const SizedBox(width: 8),
               StatusChip(o.status),
             ]),
-            const SizedBox(height: 8),
-            row(Icons.phone, 'Simu', o.customerPhone),
-            row(o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.two_wheeler, 'Aina',
-                o.deliveryType.label),
-            row(Icons.place, 'Mahali', o.destination.isEmpty ? '-' : o.destination),
-            row(Icons.inventory_2, 'Mzigo', o.items),
-            row(Icons.payments, 'Kiasi', tsh(o.amount)),
-            if (o.notes.isNotEmpty) row(Icons.notes, 'Maelezo', o.notes),
-            row(Icons.person, 'Imepostiwa', '${profiles[o.createdBy]?.displayName ?? '-'} • ${dateTime(o.createdAt)}'),
-            if (o.assignedTo != null) row(Icons.badge, 'Mhusika', profiles[o.assignedTo!]?.displayName ?? '-'),
+            const SizedBox(height: 4),
+            Text(
+              '${o.deliveryType.label} · imepostiwa na ${profiles[o.createdBy]?.displayName ?? '-'}, ${dateTime(o.createdAt)}',
+              style: t.bodySmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: 14),
+            Text(tsh(o.amount), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            const Divider(height: 1),
+            const SizedBox(height: 6),
+            fact(Icons.inventory_2, o.items),
+            fact(Icons.phone, o.customerPhone),
+            fact(o.deliveryType == DeliveryType.mkoani ? Icons.directions_bus : Icons.place,
+                o.destination.isEmpty ? '-' : o.destination),
+            if (o.notes.isNotEmpty) fact(Icons.notes, o.notes),
+            if (worker != null) fact(Icons.badge, worker.displayName, hint: 'Anaishughulikia'),
           ]),
         ),
       ),
       if (o.status == OrderStatus.shipped)
         Card(
+          elevation: 0,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text('Risiti ya mzigo', style: t.titleMedium),
-                const Spacer(),
+                Expanded(child: Text('Risiti ya mzigo', style: t.titleMedium)),
                 if (o.smsStatus != null) SmsChip(o.smsStatus!),
               ]),
-              const SizedBox(height: 8),
-              row(Icons.directions_bus, 'Usafiri', o.transporter ?? '-'),
-              if ((o.trackingNo ?? '').isNotEmpty) row(Icons.qr_code, 'Namba', o.trackingNo!),
+              const SizedBox(height: 4),
+              Text(
+                [o.transporter ?? '-', if ((o.trackingNo ?? '').isNotEmpty) o.trackingNo!].join(' · '),
+                style: t.bodyMedium?.copyWith(color: muted),
+              ),
               if (o.smsStatus == SmsStatus.failed && o.smsError != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.only(top: 6),
                   child: Text(o.smsError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                 ),
-              if (o.receiptPath != null) AttachmentImage(bucket: 'receipts', path: o.receiptPath!, maxHeight: 320),
+              if (o.receiptPath != null) ...[
+                const SizedBox(height: 12),
+                AttachmentImage(bucket: 'receipts', path: o.receiptPath!, maxHeight: 320),
+              ],
             ]),
           ),
-        ),
-      if (actions.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final a in actions) _ActionButton(order: o, action: a),
-          ]),
         ),
     ]);
   }
 }
 
+(IconData, String) actionLook(OrderAction a) => switch (a) {
+      OrderAction.accept => (Icons.pan_tool_alt, 'Chukua order'),
+      OrderAction.startDelivery => (Icons.two_wheeler, 'Niko njiani'),
+      OrderAction.markDelivered => (Icons.check_circle, 'Imefika'),
+      OrderAction.ship => (Icons.receipt_long, 'Tuma mzigo'),
+      OrderAction.sendSms => (Icons.sms, 'Tuma SMS tena'),
+      OrderAction.edit => (Icons.edit, 'Hariri order'),
+      OrderAction.cancel => (Icons.cancel, 'Futa order'),
+    };
+
+/// Inafanya hatua ya order na kuonyesha matokeo. Inarudisha baada ya kumaliza.
+Future<void> runOrderAction(BuildContext context, Order o, OrderAction action) async {
+  Future<void> run(Future<String?> Function() fn, String success) async {
+    try {
+      final warning = await fn();
+      if (!context.mounted) return;
+      showSnack(context, warning ?? success, error: warning != null);
+    } catch (e) {
+      if (context.mounted) showSnack(context, friendlyError(e), error: true);
+    }
+  }
+
+  switch (action) {
+    case OrderAction.accept:
+      await run(() async {
+        await Repo.accept(o.id);
+        return null;
+      }, 'Umechukua order #${o.id}');
+    case OrderAction.startDelivery:
+      await run(() async {
+        await Repo.startDelivery(o.id);
+        return null;
+      }, 'Safari njema!');
+    case OrderAction.markDelivered:
+      final note = await _ask(context, 'Imefika kwa mteja', 'Maelezo (mfano: amepokea mwenyewe)');
+      if (note == null || !context.mounted) return;
+      await run(() async {
+        await Repo.markDelivered(o.id, note);
+        return null;
+      }, 'Order #${o.id} imekamilika');
+    case OrderAction.ship:
+      final sent = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => ShipSheet(order: o),
+      );
+      if (sent == true && context.mounted) showSnack(context, 'Mzigo umetumwa');
+    case OrderAction.sendSms:
+      await run(() => Repo.sendReceiptSms(o.id), 'SMS imetumwa kwa ${o.customerPhone}');
+    case OrderAction.edit:
+      context.go('/orders/${o.id}/edit');
+    case OrderAction.cancel:
+      final reason = await _ask(context, 'Futa order #${o.id}?', 'Sababu');
+      if (reason == null || !context.mounted) return;
+      await run(() async {
+        await Repo.cancel(o.id, reason);
+        return null;
+      }, 'Order imefutwa');
+  }
+}
+
 class _ActionButton extends StatefulWidget {
-  const _ActionButton({required this.order, required this.action});
+  const _ActionButton({required this.order, required this.action, required this.primary});
   final Order order;
   final OrderAction action;
+  final bool primary;
 
   @override
   State<_ActionButton> createState() => _ActionButtonState();
@@ -138,83 +250,25 @@ class _ActionButton extends StatefulWidget {
 class _ActionButtonState extends State<_ActionButton> {
   bool _busy = false;
 
-  Future<void> _run(Future<String?> Function() fn, String success) async {
-    setState(() => _busy = true);
-    try {
-      final warning = await fn();
-      if (!mounted) return;
-      if (warning != null) {
-        showSnack(context, warning, error: true);
-      } else {
-        showSnack(context, success);
-      }
-    } catch (e) {
-      if (mounted) showSnack(context, friendlyError(e), error: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final o = widget.order;
-    final (IconData icon, String label, bool primary) = switch (widget.action) {
-      OrderAction.accept => (Icons.pan_tool_alt, 'Chukua order', true),
-      OrderAction.startDelivery => (Icons.two_wheeler, 'Niko njiani', true),
-      OrderAction.markDelivered => (Icons.check_circle, 'Imefika kwa mteja', true),
-      OrderAction.ship => (Icons.receipt_long, 'Tuma mzigo + risiti', true),
-      OrderAction.sendSms => (Icons.sms, 'Tuma SMS kwa mteja tena', true),
-      OrderAction.edit => (Icons.edit, 'Hariri', false),
-      OrderAction.cancel => (Icons.cancel, 'Futa order', false),
-    };
-
+    final (icon, label) = actionLook(widget.action);
     Future<void> onPressed() async {
-      switch (widget.action) {
-        case OrderAction.accept:
-          await _run(() async {
-            await Repo.accept(o.id);
-            return null;
-          }, 'Umechukua order #${o.id}');
-        case OrderAction.startDelivery:
-          await _run(() async {
-            await Repo.startDelivery(o.id);
-            return null;
-          }, 'Safari njema!');
-        case OrderAction.markDelivered:
-          final note = await _ask(context, 'Imefika kwa mteja', 'Maelezo (mfano: amepokea mwenyewe)');
-          if (note == null) return;
-          await _run(() async {
-            await Repo.markDelivered(o.id, note);
-            return null;
-          }, 'Order #${o.id} imekamilika');
-        case OrderAction.ship:
-          if (!context.mounted) return;
-          final sent = await showModalBottomSheet<bool>(
-            context: context,
-            isScrollControlled: true,
-            builder: (_) => ShipSheet(order: o),
-          );
-          if (sent == true && context.mounted) showSnack(context, 'Mzigo umetumwa');
-        case OrderAction.sendSms:
-          await _run(() => Repo.sendReceiptSms(o.id), 'SMS imetumwa kwa ${o.customerPhone}');
-        case OrderAction.edit:
-          context.go('/orders/${o.id}/edit');
-        case OrderAction.cancel:
-          final reason = await _ask(context, 'Futa order #${o.id}?', 'Sababu');
-          if (reason == null) return;
-          await _run(() async {
-            await Repo.cancel(o.id, reason);
-            return null;
-          }, 'Order imefutwa');
-      }
+      setState(() => _busy = true);
+      await runOrderAction(context, widget.order, widget.action);
+      if (mounted) setState(() => _busy = false);
     }
 
     final child = _busy
         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
         : Icon(icon);
-    return primary
-        ? FilledButton.icon(onPressed: _busy ? null : onPressed, icon: child, label: Text(label))
-        : OutlinedButton.icon(onPressed: _busy ? null : onPressed, icon: child, label: Text(label));
+    final style = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(52)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+    );
+    return widget.primary
+        ? FilledButton.icon(style: style, onPressed: _busy ? null : onPressed, icon: child, label: Text(label))
+        : FilledButton.tonalIcon(style: style, onPressed: _busy ? null : onPressed, icon: child, label: Text(label));
   }
 }
 

@@ -18,10 +18,13 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = statusColor(status);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
-      child: Text(status.label, style: TextStyle(color: c.shade800, fontSize: 12, fontWeight: FontWeight.w600)),
+      decoration: BoxDecoration(
+          color: c.withValues(alpha: dark ? 0.25 : 0.15), borderRadius: BorderRadius.circular(12)),
+      child: Text(status.label,
+          style: TextStyle(color: dark ? c.shade200 : c.shade800, fontSize: 12, fontWeight: FontWeight.w600)),
     );
   }
 }
