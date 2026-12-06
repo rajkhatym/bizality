@@ -135,7 +135,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(channel?.name ?? '', overflow: TextOverflow.ellipsis),
+                  Text(capFirst(channel?.name ?? ''), overflow: TextOverflow.ellipsis),
                   if ((channel?.description ?? '').isNotEmpty)
                     Text(
                       channel!.description,

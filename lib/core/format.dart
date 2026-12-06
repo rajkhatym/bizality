@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:intl/intl.dart';
 
 final _money = NumberFormat.decimalPattern('en');
@@ -34,3 +35,6 @@ String initials(String name) {
   if (parts.length == 1) return parts.first[0].toUpperCase();
   return (parts.first[0] + parts.last[0]).toUpperCase();
 }
+
+/// Herufi ya kwanza kubwa kwa kuonyesha: "general" -> "General".
+String capFirst(String s) => s.isEmpty ? s : s.characters.first.toUpperCase() + s.characters.skip(1).string;

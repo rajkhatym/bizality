@@ -100,7 +100,7 @@ class ChannelsPage extends ConsumerWidget {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            c.name,
+                                            capFirst(c.name),
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
                                               fontFamily: serif,
